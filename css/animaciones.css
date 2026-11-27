@@ -125,3 +125,246 @@
   object-fit: contain;
   border-radius: 12px;
 }
+
+/* ========== REESTRUCTURA: RESIDUOS EN HILERA Y CANECAS EN FILA ========== */
+
+/* Un poco más de ancho para que quepan todas las canecas */
+main {
+  max-width: 1100px;
+}
+
+/* --- Hilera de residuos: una sola fila con desplazamiento lateral --- */
+.zona-residuos {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 16px;
+  min-height: 0;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.zona-residuos .residuo {
+  flex: 0 0 120px;      /* ancho fijo, no se encoge */
+  width: 120px;
+  scroll-snap-align: start;
+  font-size: 1rem;
+}
+
+.zona-residuos .residuo .emoji {
+  font-size: 2.2rem;
+}
+
+/* --- Canecas: todas en una fila --- */
+.canecas {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: stretch;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.canecas .caneca {
+  flex: 1 1 0;          /* todas del mismo ancho */
+  min-width: 150px;     /* en pantallas chicas se desplazan en vez de aplastarse */
+  min-height: 240px;
+  padding: 14px 10px;
+}
+
+.caneca h3 {
+  font-size: 1.15rem;
+}
+
+.caneca p {
+  font-size: 0.95rem;
+}
+
+/* --- Celular: todo un poco más pequeño --- */
+@media (max-width: 600px) {
+  .zona-residuos .residuo {
+    flex-basis: 100px;
+    width: 100px;
+  }
+
+  .canecas .caneca {
+    min-width: 130px;
+  }
+
+  .caneca .icono-img {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+/* ========== COLORES DE CADA CANECA ========== */
+.caneca.blanca {
+  background: #fafafa;
+  border: 4px solid #cfcfcf;
+}
+
+.caneca.negra {
+  background: #3b3f3c;
+  border: 4px solid #232624;
+  color: var(--blanco);
+}
+
+.caneca.verde {
+  background: #cfe8cf;
+  border: 4px solid #3f9a4d;
+}
+
+.caneca.roja {
+  background: #fbd9d6;
+  border: 4px solid #d9433b;
+  color: #5a1a16;
+}
+
+.caneca.linea {
+  background: #fff0cf;
+  border: 4px solid #e8a02e;
+  color: #5a3a0a;
+}
+
+.residuo.colocado .foto {
+  width: 44px;
+  height: 44px;
+}
+
+.residuo.colocado .emoji {
+  font-size: 1.8rem;
+}
+
+.residuo .foto {
+  mix-blend-mode: multiply;
+}
+
+/* ========== TARJETAS DE RESIDUOS: MÁS GRANDES, COLORES CLAROS, LETRA OSCURA ========== */
+
+/* --- Tamaño de la tarjeta y de la imagen --- */
+.zona-residuos .residuo {
+  flex: 0 0 150px;
+  width: 150px;
+  padding: 14px 8px;
+  color: #111;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.zona-residuos .residuo .foto {
+  width: 110px;
+  height: 110px;
+  mix-blend-mode: multiply;
+}
+
+.zona-residuos .residuo .emoji {
+  font-size: 3.4rem;
+}
+
+/* --- Letra negra oscura (también dentro de las canecas) --- */
+.residuo,
+.residuo.colocado,
+.caneca .residuo {
+  color: #111;
+}
+
+/* --- 8 colores claros distintos --- */
+.residuo.c0 { background: #ffe0e0; border-color: #f4b6b6; } /* rosado */
+.residuo.c1 { background: #ffecd2; border-color: #f5cf9f; } /* durazno */
+.residuo.c2 { background: #fff7bf; border-color: #ecdc7a; } /* amarillo */
+.residuo.c3 { background: #dcf5d0; border-color: #aedb98; } /* verde claro */
+.residuo.c4 { background: #d2f3ee; border-color: #9fd9d0; } /* turquesa */
+.residuo.c5 { background: #d6e8ff; border-color: #a5c7f2; } /* azul cielo */
+.residuo.c6 { background: #e6dcff; border-color: #c3b0f0; } /* lila */
+.residuo.c7 { background: #ffd9ee; border-color: #f0a9d0; } /* rosa chicle */
+
+/* --- Residuo seleccionado (celular): se marca con un borde fuerte --- */
+.zona-residuos .residuo.seleccionado {
+  border-color: var(--verde-oscuro);
+  box-shadow: 0 0 0 4px rgba(63, 107, 79, 0.45);
+  transform: scale(1.08);
+}
+
+/* --- Dentro de la caneca: más grande que antes y conservan su color --- */
+.residuo.colocado .foto {
+  width: 110px;
+  height: 110px;
+}
+
+/* --- Celular --- */
+@media (max-width: 600px) {
+  .zona-residuos .residuo {
+    flex-basis: 125px;
+    width: 125px;
+  }
+
+  .zona-residuos .residuo .foto {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+/* ========== TARJETAS CON FORMA DE CANECA ========== */
+
+.canecas .caneca {
+  position: relative;
+  border: none;
+  padding: 52px 16px 20px;
+  /* tapa (34px de alto) y cuerpo que se angosta hacia abajo */
+  clip-path: polygon(
+    0 0, 100% 0, 100% 34px,
+    94% 34px, 91% 100%,
+    9% 100%, 6% 34px,
+    0 34px
+  );
+}
+
+/* La tapa */
+.canecas .caneca::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 34px;
+  background: var(--tapa);
+}
+
+/* El asa de la tapa */
+.canecas .caneca::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 36%;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* Colores: cuerpo y tapa de cada caneca */
+.caneca.blanca { background: #fafafa; --tapa: #bdbdbd; }
+.caneca.negra  { background: #3b3f3c; --tapa: #1c1e1d; }
+.caneca.roja   { background: #fbd9d6; --tapa: #d9433b; }
+.caneca.verde  { background: #cfe8cf; --tapa: #3f9a4d; }
+.caneca.linea  { background: #fff0cf; --tapa: #e8a02e; }
+
+/* Al pasar un residuo por encima: se ilumina y crece */
+.canecas .caneca.sobre {
+  transform: scale(1.05);
+  filter: brightness(1.08);
+  box-shadow: none;
+}
+
+/* ========== CARRUSEL AUTOMÁTICO ========== */
+.zona-residuos {
+  overflow: hidden;          /* sin barra de desplazamiento */
+  scroll-snap-type: none;
+  /* los bordes se desvanecen suavemente */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}

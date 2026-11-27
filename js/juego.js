@@ -21,20 +21,52 @@ botones.forEach(function (boton) {
 
 // 1. La lista de residuos: nombre, emoji y a qué caneca pertenece
 const residuos = [
-  { nombre: 'Botella plástica',  emoji: '🧴', tipo: 'blanca' },
-  { nombre: 'Caja de cartón',    emoji: '📦', tipo: 'blanca' },
-  { nombre: 'Lata',              emoji: '🥫', tipo: 'blanca' },
-  { nombre: 'Periódico',         emoji: '📰', tipo: 'blanca' },
+  // ===== CANECA BLANCA (aprovechables) =====
+  { nombre: 'Botella de vidrio',        emoji: '🍾', img: 'img/residuos/botella-vidrio.png',     tipo: 'blanca' },
+  { nombre: 'Botella plástica',         emoji: '🧴', img: 'img/residuos/botella-plastica.png',   tipo: 'blanca' },
+  { nombre: 'Caja de cartón',           emoji: '📦', img: 'img/residuos/caja-carton.png',        tipo: 'blanca' },
+  { nombre: 'Caja de pizza limpia',            emoji: '🥡', img: 'img/residuos/caja-pizza.png',         tipo: 'blanca' },
+  { nombre: 'Lata de atún',             emoji: '🥫', img: 'img/residuos/lata-atun.png',          tipo: 'blanca' },
+  { nombre: 'Lata de gaseosa',          emoji: '🧃', img: 'img/residuos/lata-gaseosa.png',       tipo: 'blanca' },
+  { nombre: 'Libros',                   emoji: '📚', img: 'img/residuos/libros.png',             tipo: 'blanca' },
+  { nombre: 'Papel apilado',            emoji: '🗂️', img: 'img/residuos/papel-apilado.png',      tipo: 'blanca' },
+  { nombre: 'Hoja de papel',            emoji: '📄', img: 'img/residuos/hoja-papel.png',         tipo: 'blanca' },
+  { nombre: 'Periódico',                emoji: '📰', img: 'img/residuos/periodico.png',          tipo: 'blanca' },
+  { nombre: 'Vaso de refresco',         emoji: '🥤', img: 'img/residuos/vaso-refresco.png',      tipo: 'blanca' },
+  { nombre: 'Recipiente de spray',      emoji: '💨', img: 'img/residuos/recipiente-spray.png',   tipo: 'blanca' },
+  { nombre: 'Envase de suavizante',     emoji: '🧼', img: 'img/residuos/envase-suavizante.png',  tipo: 'blanca' },
 
-  { nombre: 'Papel higiénico',   emoji: '🧻', tipo: 'negra' },
-  { nombre: 'Envoltura de dulce', emoji: '🍬', tipo: 'negra' },
-  { nombre: 'Vaso de icopor',    emoji: '🥤', tipo: 'negra' },
-  { nombre: 'Esponja usada',     emoji: '🧽', tipo: 'negra' },
+  // ===== CANECA NEGRA (no aprovechables) =====
+  { nombre: 'Bolsa roja',               emoji: '🛍️', img: 'img/residuos/bolsa-roja.png',         tipo: 'negra' },
+  { nombre: 'Botella de vidrio rota',   emoji: '💥', img: 'img/residuos/botella-vidrio-rota.png',        tipo: 'negra' },
+  { nombre: 'Caja de cigarrillos',      emoji: '🚭', img: 'img/residuos/caja-cigarrillos.png',   tipo: 'negra' },
+  { nombre: 'Cigarrillo',               emoji: '🚬', img: 'img/residuos/cigarrillo.png',         tipo: 'negra' },
+  { nombre: 'Papel higiénico',          emoji: '🧻', img: 'img/residuos/papel-higienico.png',    tipo: 'negra' },
+  { nombre: 'Recipiente de yogurt',     emoji: '🥛', img: 'img/residuos/recipiente-yogurt.png',  tipo: 'negra' },
+  { nombre: 'Recipiente de icopor',     emoji: '🍱', img: 'img/residuos/recipiente-icopor.png',  tipo: 'negra' },
+  { nombre: 'Copa rota',                emoji: '🍱', img: 'img/residuos/copa-rota.png',              tipo: 'negra' },
 
-  { nombre: 'Cáscara de banano', emoji: '🍌', tipo: 'verde' },
-  { nombre: 'Resto de manzana',  emoji: '🍎', tipo: 'verde' },
-  { nombre: 'Cáscara de huevo',  emoji: '🥚', tipo: 'verde' },
-  { nombre: 'Borra de café',     emoji: '☕', tipo: 'verde' }
+  // ===== CANECA ROJA (peligrosos) =====
+  { nombre: 'Cinta micropore',          emoji: '🩹', img: 'img/residuos/cinta-micropore.png',    tipo: 'roja' },
+  { nombre: 'Hojas de bisturí',         emoji: '🔪', img: 'img/residuos/bisturi.png',            tipo: 'roja' },
+  { nombre: 'Jeringa',                  emoji: '💉', img: 'img/residuos/jeringa.png',            tipo: 'roja' },
+  { nombre: 'Tapabocas',                emoji: '😷', img: 'img/residuos/tapabocas.png',          tipo: 'roja' },
+  { nombre: 'Tubo de muestra de sangre', emoji: '🩸', img: 'img/residuos/tubo-sangre.png',       tipo: 'roja' },
+
+  // ===== CANECA VERDE (orgánicos) =====
+  { nombre: 'Huesos de pollo',          emoji: '🍗', img: 'img/residuos/huesos-pollo.png',       tipo: 'verde' },
+  { nombre: 'Cáscaras de huevo',        emoji: '🥚', img: 'img/residuos/cascaras-huevo.png',     tipo: 'verde' },
+  { nombre: 'Manzana',                  emoji: '🍎', img: 'img/residuos/manzana.png',            tipo: 'verde' },
+  { nombre: 'Naranja',                  emoji: '🍊', img: 'img/residuos/naranja.png',            tipo: 'verde' },
+  { nombre: 'Pescado',                  emoji: '🐟', img: 'img/residuos/pescado.png',            tipo: 'verde' },
+  { nombre: 'Pizza',                    emoji: '🍕', img: 'img/residuos/pizza.png',              tipo: 'verde' },
+  { nombre: 'Plátano',                  emoji: '🍌', img: 'img/residuos/platano.png',            tipo: 'verde' },
+  { nombre: 'Zanahoria',                emoji: '🥕', img: 'img/residuos/zanahoria.png',          tipo: 'verde' },
+
+  // ===== CANECA NARANJA / LÍNEA AMIGA (voluminosos) =====
+  { nombre: 'Colchón',                  emoji: '🛏️', img: 'img/residuos/colchon.png',            tipo: 'linea' },
+  { nombre: 'Escombros',                emoji: '🧱', img: 'img/residuos/escombros.png',         tipo: 'linea' },
+  { nombre: 'Muebles',                  emoji: '🛋️', img: 'img/residuos/muebles.png',            tipo: 'linea' }
 ];
 
 // 2. Guardamos los elementos de la página en variables
@@ -61,9 +93,54 @@ function mezclar(lista) {
 function crearResiduos() {
   zonaResiduos.innerHTML = '';
 
+  // ===== Carrusel automático hacia la derecha =====
+const VELOCIDAD_CARRUSEL = 0.8;   // sube el número para que vaya más rápido
+const ESPACIO_ENTRE_TARJETAS = 12; // igual al "gap" del CSS
+const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let sobreZona = false;
+let arrastrandoResiduo = false;
+let posicionCarrusel = 0;
+
+zonaResiduos.addEventListener('mouseenter', function () { sobreZona = true; });
+zonaResiduos.addEventListener('mouseleave', function () { sobreZona = false; });
+zonaResiduos.addEventListener('touchstart', function () { sobreZona = true; }, { passive: true });
+zonaResiduos.addEventListener('touchend', function () { sobreZona = false; });
+zonaResiduos.addEventListener('dragstart', function () { arrastrandoResiduo = true; });
+zonaResiduos.addEventListener('dragend', function () { arrastrandoResiduo = false; });
+
+function moverCarrusel() {
+  const hayEspacioParaMover = zonaResiduos.scrollWidth > zonaResiduos.clientWidth + 5;
+  const pausado = sobreZona || arrastrandoResiduo || residuoSeleccionado;
+
+  if (!sinMovimiento && !pausado && hayEspacioParaMover) {
+    // Si algo movió el carrusel (por ejemplo, se quitó una tarjeta), nos sincronizamos
+    if (Math.abs(posicionCarrusel - zonaResiduos.scrollLeft) > 2) {
+      posicionCarrusel = zonaResiduos.scrollLeft;
+    }
+
+    posicionCarrusel -= VELOCIDAD_CARRUSEL;
+
+    // Si llegamos al inicio, la última tarjeta pasa al principio
+    if (posicionCarrusel <= 0) {
+      const ultima = zonaResiduos.lastElementChild;
+      const ancho = ultima.offsetWidth + ESPACIO_ENTRE_TARJETAS;
+      zonaResiduos.insertBefore(ultima, zonaResiduos.firstElementChild);
+      posicionCarrusel += ancho;
+    }
+
+    zonaResiduos.scrollLeft = posicionCarrusel;
+  }
+
+  requestAnimationFrame(moverCarrusel);
+}
+
+requestAnimationFrame(moverCarrusel);
+
   mezclar(residuos).forEach(function (residuo, indice) {
     const tarjeta = document.createElement('div');
     tarjeta.className = 'residuo';
+    tarjeta.classList.add('c' + (residuos.indexOf(residuo) % 8));
     tarjeta.id = 'residuo-' + indice;
     tarjeta.draggable = true;
     tarjeta.dataset.tipo = residuo.tipo;
