@@ -1,0 +1,597 @@
+// 1. Guardamos en variables los botones y las secciones
+const botones = document.querySelectorAll('.boton-menu');
+const secciones = document.querySelectorAll('.seccion');
+
+// 2. Recorremos cada botón y le agregamos un "clic"
+botones.forEach(function (boton) {
+  boton.addEventListener('click', function () {
+
+    // 3. Quitamos "activo" de todos los botones y "visible" de todas las secciones
+    botones.forEach(function (b) { b.classList.remove('activo'); });
+    secciones.forEach(function (s) { s.classList.remove('visible'); });
+
+    // 4. Activamos el botón que tocaron y mostramos su sección
+    boton.classList.add('activo');
+    const idSeccion = boton.dataset.seccion;
+    document.getElementById(idSeccion).classList.add('visible');
+  });
+});
+
+// ================== JUEGO DE CANECAS ==================
+
+// 1. La lista de residuos: nombre, emoji y a qué caneca pertenece
+const residuos = [
+  { nombre: 'Botella plástica',  emoji: '🧴', tipo: 'blanca' },
+  { nombre: 'Caja de cartón',    emoji: '📦', tipo: 'blanca' },
+  { nombre: 'Lata',              emoji: '🥫', tipo: 'blanca' },
+  { nombre: 'Periódico',         emoji: '📰', tipo: 'blanca' },
+
+  { nombre: 'Papel higiénico',   emoji: '🧻', tipo: 'negra' },
+  { nombre: 'Envoltura de dulce', emoji: '🍬', tipo: 'negra' },
+  { nombre: 'Vaso de icopor',    emoji: '🥤', tipo: 'negra' },
+  { nombre: 'Esponja usada',     emoji: '🧽', tipo: 'negra' },
+
+  { nombre: 'Cáscara de banano', emoji: '🍌', tipo: 'verde' },
+  { nombre: 'Resto de manzana',  emoji: '🍎', tipo: 'verde' },
+  { nombre: 'Cáscara de huevo',  emoji: '🥚', tipo: 'verde' },
+  { nombre: 'Borra de café',     emoji: '☕', tipo: 'verde' }
+];
+
+// 2. Guardamos los elementos de la página en variables
+const zonaResiduos   = document.getElementById('zona-residuos');
+const canecas        = document.querySelectorAll('.caneca');
+const textoAciertos  = document.getElementById('aciertos');
+const textoErrores   = document.getElementById('errores');
+const mensaje        = document.getElementById('mensaje');
+const botonReiniciar = document.getElementById('reiniciar');
+
+// 3. Variables que cambian mientras se juega
+let aciertos = 0;
+let errores = 0;
+let residuoSeleccionado = null;
+
+// 4. Función para mezclar la lista y que el orden cambie cada vez
+function mezclar(lista) {
+  return lista.slice().sort(function () {
+    return Math.random() - 0.5;
+  });
+}
+
+// 5. Función que crea las tarjetas de residuos en pantalla
+function crearResiduos() {
+  zonaResiduos.innerHTML = '';
+
+  mezclar(residuos).forEach(function (residuo, indice) {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'residuo';
+    tarjeta.id = 'residuo-' + indice;
+    tarjeta.draggable = true;
+    tarjeta.dataset.tipo = residuo.tipo;
+    tarjeta.dataset.nombre = residuo.nombre;
+    tarjeta.innerHTML =
+  imagenResiduo(residuo) +
+  '<span>' + residuo.nombre + '</span>';
+
+    // Cuando empiezan a arrastrar
+    tarjeta.addEventListener('dragstart', function (evento) {
+      evento.dataTransfer.setData('text/plain', tarjeta.id);
+      tarjeta.classList.add('arrastrando');
+    });
+
+    // Cuando terminan de arrastrar
+    tarjeta.addEventListener('dragend', function () {
+      tarjeta.classList.remove('arrastrando');
+    });
+
+    // Cuando la tocan (modo celular)
+    tarjeta.addEventListener('click', function () {
+      seleccionar(tarjeta);
+    });
+
+    zonaResiduos.appendChild(tarjeta);
+  });
+}
+
+// 6. Seleccionar un residuo con un toque
+function seleccionar(tarjeta) {
+  if (tarjeta.classList.contains('colocado')) return;
+
+  if (residuoSeleccionado) {
+    residuoSeleccionado.classList.remove('seleccionado');
+  }
+  residuoSeleccionado = tarjeta;
+  tarjeta.classList.add('seleccionado');
+  mensaje.textContent = 'Ahora toca la caneca donde va: ' + tarjeta.dataset.nombre;
+}
+
+// 7. Pequeña animación en la caneca (acierto o error)
+function animar(caneca, clase) {
+  caneca.classList.add(clase);
+  setTimeout(function () {
+    caneca.classList.remove(clase);
+  }, 600);
+}
+
+// 8. La función principal: soltar un residuo en una caneca
+function soltarEn(caneca, tarjeta) {
+  if (!tarjeta) return;
+
+  const nombreCaneca = caneca.querySelector('h3').textContent.toLowerCase();
+
+  if (tarjeta.dataset.tipo === caneca.dataset.tipo) {
+    // ACIERTO: lo movemos dentro de la caneca
+    aciertos++;
+    textoAciertos.textContent = aciertos;
+    tarjeta.classList.remove('seleccionado');
+    tarjeta.classList.add('colocado');
+    tarjeta.draggable = false;
+    caneca.querySelector('.contenido').appendChild(tarjeta);
+    mensaje.textContent = '¡Correcto! ' + tarjeta.dataset.nombre + ' va en la ' + nombreCaneca + ' 🎉';
+    animar(caneca, 'correcta');
+    confeti(caneca);
+    mascota('feliz', '¡Muy bien!');
+  } else {
+    // ERROR: el residuo se queda donde estaba
+    errores++;
+    textoErrores.textContent = errores;
+    mensaje.textContent = 'Ups, ' + tarjeta.dataset.nombre + ' no va en la ' + nombreCaneca + '. ¡Inténtalo de nuevo!';
+    animar(caneca, 'incorrecta');
+    mascota('triste', '¡Casi! Inténtalo otra vez');
+  }
+
+  residuoSeleccionado = null;
+  revisarFinal();
+}
+
+// 9. Revisar si ya no quedan residuos por separar
+function revisarFinal() {
+  if (zonaResiduos.children.length === 0) {
+    mensaje.textContent = '🌍 ¡Excelente! Separaste todos los residuos con ' + errores + ' error(es).';
+  }
+}
+
+// 10. Eventos de cada caneca (arrastrar y tocar)
+canecas.forEach(function (caneca) {
+
+  // Mientras pasan un objeto por encima
+  caneca.addEventListener('dragover', function (evento) {
+    evento.preventDefault();
+    caneca.classList.add('sobre');
+  });
+
+  // Cuando el objeto sale de la caneca
+  caneca.addEventListener('dragleave', function () {
+    caneca.classList.remove('sobre');
+  });
+
+  // Cuando sueltan el objeto
+  caneca.addEventListener('drop', function (evento) {
+    evento.preventDefault();
+    caneca.classList.remove('sobre');
+    const id = evento.dataTransfer.getData('text/plain');
+    soltarEn(caneca, document.getElementById(id));
+  });
+
+  // Cuando tocan la caneca (modo celular)
+  caneca.addEventListener('click', function () {
+    if (residuoSeleccionado) {
+      soltarEn(caneca, residuoSeleccionado);
+    } else {
+      mensaje.textContent = 'Primero toca un objeto 👆';
+    }
+  });
+});
+
+// 11. Reiniciar el juego
+function reiniciarJuego() {
+  aciertos = 0;
+  errores = 0;
+  residuoSeleccionado = null;
+  textoAciertos.textContent = 0;
+  textoErrores.textContent = 0;
+  mensaje.textContent = '¡Empieza a jugar!';
+
+  document.querySelectorAll('.contenido').forEach(function (contenido) {
+    contenido.innerHTML = '';
+  });
+
+  crearResiduos();
+}
+
+botonReiniciar.addEventListener('click', reiniciarJuego);
+
+// 12. Al abrir la página, creamos los residuos por primera vez
+crearResiduos();
+
+// ================== QUIZ ==================
+
+// 1. Las preguntas: texto, opciones, número de la correcta y explicación
+const preguntas = [
+  {
+    pregunta: '¿En qué caneca se deposita una botella de plástico limpia?',
+    opciones: ['Caneca negra', 'Caneca blanca', 'Caneca verde'],
+    correcta: 1,
+    explicacion: 'El plástico limpio es aprovechable y va en la caneca blanca.'
+  },
+  {
+    pregunta: '¿Cuál de estos residuos es orgánico?',
+    opciones: ['Cáscara de naranja', 'Lata de atún', 'Frasco de vidrio'],
+    correcta: 0,
+    explicacion: 'Los restos de frutas y verduras son orgánicos y van en la caneca verde.'
+  },
+  {
+    pregunta: '¿Qué significa reciclar?',
+    opciones: [
+      'Quemar la basura para que desaparezca',
+      'Enterrar los residuos',
+      'Transformar residuos en nuevos productos'
+    ],
+    correcta: 2,
+    explicacion: 'Reciclar es darle una nueva vida a los materiales para fabricar otros productos.'
+  },
+  {
+    pregunta: '¿En qué pueden convertirse los residuos orgánicos?',
+    opciones: ['En abono (compost)', 'En plástico', 'En vidrio'],
+    correcta: 0,
+    explicacion: 'Al descomponerse, los residuos orgánicos se convierten en abono para las plantas.'
+  },
+  {
+    pregunta: '¿Cuál de estos residuos NO es aprovechable?',
+    opciones: ['Caja de cartón', 'Papel higiénico usado', 'Periódico'],
+    correcta: 1,
+    explicacion: 'El papel higiénico usado va en la caneca negra porque no se puede reciclar.'
+  },
+  {
+    pregunta: '¿Cuántas veces se puede reciclar el vidrio?',
+    opciones: [
+      'Solo una vez',
+      'Máximo tres veces',
+      'Muchas veces sin perder calidad'
+    ],
+    correcta: 2,
+    explicacion: 'El vidrio se puede reciclar una y otra vez sin perder sus propiedades.'
+  },
+  {
+    pregunta: '¿Qué debes hacer con un envase antes de echarlo a la caneca blanca?',
+    opciones: ['Llenarlo de agua', 'Limpiarlo y escurrirlo', 'Mezclarlo con comida'],
+    correcta: 1,
+    explicacion: 'Los residuos sucios pueden dañar todo lo que se recicla junto con ellos.'
+  },
+  {
+    pregunta: '¿Cuáles son las tres R de la ecología?',
+    opciones: [
+      'Reducir, reutilizar y reciclar',
+      'Romper, reunir y regalar',
+      'Rechazar, repartir y revender'
+    ],
+    correcta: 0,
+    explicacion: 'Reducir lo que consumimos, reutilizar lo que podemos y reciclar el resto.'
+  },
+  {
+    pregunta: '¿De qué color es la caneca para los residuos orgánicos?',
+    opciones: ['Azul', 'Roja', 'Verde'],
+    correcta: 2,
+    explicacion: 'La caneca verde es para los residuos orgánicos, como restos de comida.'
+  },
+  {
+    pregunta: '¿Cuál es una buena forma de reducir los residuos?',
+    opciones: [
+      'Reutilizar bolsas y botellas',
+      'Usar productos desechables',
+      'Comprar más empaques'
+    ],
+    correcta: 0,
+    explicacion: 'Reutilizar evita que objetos útiles se conviertan en basura.'
+  }
+];
+
+// 2. Guardamos los elementos de la página
+const quizJuego          = document.getElementById('quiz-juego');
+const quizFinal          = document.getElementById('quiz-final');
+const textoPregunta      = document.getElementById('pregunta-quiz');
+const contadorQuiz       = document.getElementById('contador-quiz');
+const barraQuiz          = document.getElementById('barra-quiz');
+const contenedorOpciones = document.getElementById('opciones-quiz');
+const explicacionQuiz    = document.getElementById('explicacion-quiz');
+const botonSiguiente     = document.getElementById('siguiente-quiz');
+const tituloFinal        = document.getElementById('titulo-final');
+const puntajeFinal       = document.getElementById('puntaje-final');
+const botonReiniciarQuiz = document.getElementById('reiniciar-quiz');
+
+// 3. Variables que cambian durante el quiz
+let listaPreguntas = mezclar(preguntas);
+let indiceActual = 0;
+let puntajeQuiz = 0;
+let respondida = false;
+
+// 4. Mostrar la pregunta actual
+function mostrarPregunta() {
+  const actual = listaPreguntas[indiceActual];
+  respondida = false;
+
+  textoPregunta.textContent = actual.pregunta;
+  contadorQuiz.textContent = 'Pregunta ' + (indiceActual + 1) + ' de ' + listaPreguntas.length;
+  barraQuiz.style.width = (indiceActual / listaPreguntas.length * 100) + '%';
+
+  explicacionQuiz.textContent = '';
+  explicacionQuiz.className = 'explicacion';
+  botonSiguiente.classList.add('oculto');
+  contenedorOpciones.innerHTML = '';
+
+  // Creamos un botón por cada opción
+  actual.opciones.forEach(function (texto, indice) {
+    const boton = document.createElement('button');
+    boton.className = 'opcion';
+    boton.textContent = texto;
+    boton.addEventListener('click', function () {
+      responder(indice, boton);
+    });
+    contenedorOpciones.appendChild(boton);
+  });
+}
+
+// 5. Qué pasa cuando eligen una respuesta
+function responder(indice, boton) {
+  if (respondida) return;
+  respondida = true;
+
+  const actual = listaPreguntas[indiceActual];
+  const botonesOpciones = contenedorOpciones.querySelectorAll('.opcion');
+
+  // Bloqueamos todos los botones
+  botonesOpciones.forEach(function (b) {
+    b.disabled = true;
+  });
+
+  // Siempre marcamos la correcta en verde
+  botonesOpciones[actual.correcta].classList.add('correcta');
+
+  if (indice === actual.correcta) {
+    puntajeQuiz++;
+    explicacionQuiz.textContent = '✅ ¡Correcto! ' + actual.explicacion;
+    explicacionQuiz.classList.add('bien');
+  } else {
+    boton.classList.add('incorrecta');
+    explicacionQuiz.textContent = '❌ Casi. ' + actual.explicacion;
+    explicacionQuiz.classList.add('mal');
+  }
+
+  // Cambiamos el texto del botón si es la última pregunta
+  if (indiceActual === listaPreguntas.length - 1) {
+    botonSiguiente.textContent = 'Ver resultado 🏆';
+  } else {
+    botonSiguiente.textContent = 'Siguiente ➡️';
+  }
+  botonSiguiente.classList.remove('oculto');
+}
+
+// 6. Pasar a la siguiente pregunta (o al resultado)
+function siguientePregunta() {
+  indiceActual++;
+
+  if (indiceActual < listaPreguntas.length) {
+    mostrarPregunta();
+  } else {
+    mostrarResultado();
+  }
+}
+
+// 7. Mostrar la pantalla final
+function mostrarResultado() {
+  barraQuiz.style.width = '100%';
+  quizJuego.classList.add('oculto');
+  quizFinal.classList.remove('oculto');
+
+  const porcentaje = puntajeQuiz / listaPreguntas.length * 100;
+
+  if (porcentaje >= 80) {
+    tituloFinal.textContent = '🌟 ¡Eres un experto ecológico!';
+  } else if (porcentaje >= 50) {
+    tituloFinal.textContent = '🌱 ¡Muy bien! Ya casi lo dominas';
+  } else {
+    tituloFinal.textContent = '📚 ¡Sigue practicando!';
+  }
+
+  puntajeFinal.textContent = 'Acertaste ' + puntajeQuiz + ' de ' + listaPreguntas.length;
+}
+
+// 8. Reiniciar el quiz
+function reiniciarQuiz() {
+  listaPreguntas = mezclar(preguntas);
+  indiceActual = 0;
+  puntajeQuiz = 0;
+  quizFinal.classList.add('oculto');
+  quizJuego.classList.remove('oculto');
+  mostrarPregunta();
+}
+
+// 9. Conectar los botones
+botonSiguiente.addEventListener('click', siguientePregunta);
+botonReiniciarQuiz.addEventListener('click', reiniciarQuiz);
+
+// 10. Arrancar el quiz al abrir la página
+mostrarPregunta();
+
+// ================== VERDADERO O FALSO ==================
+
+// 1. Las afirmaciones: texto, si es verdadera (true) o falsa (false), y explicación
+const afirmaciones = [
+  {
+    texto: 'El papel higiénico usado va en la caneca blanca.',
+    respuesta: false,
+    explicacion: 'Va en la caneca negra, porque no se puede reciclar.'
+  },
+  {
+    texto: 'Los restos de comida pueden convertirse en abono.',
+    respuesta: true,
+    explicacion: 'Al descomponerse, los residuos orgánicos se transforman en compost.'
+  },
+  {
+    texto: 'El vidrio se puede reciclar muchas veces.',
+    respuesta: true,
+    explicacion: 'El vidrio se recicla una y otra vez sin perder calidad.'
+  },
+  {
+    texto: 'Todo el plástico va en la caneca verde.',
+    respuesta: false,
+    explicacion: 'El plástico limpio va en la blanca. La verde es solo para residuos orgánicos.'
+  },
+  {
+    texto: 'Una cáscara de banano es un residuo orgánico.',
+    respuesta: true,
+    explicacion: 'Los restos de frutas y verduras son orgánicos y van en la caneca verde.'
+  },
+  {
+    texto: 'Las servilletas sucias de grasa se pueden reciclar.',
+    respuesta: false,
+    explicacion: 'La grasa y la comida contaminan el papel. Van en la caneca negra.'
+  },
+  {
+    texto: 'Una lata de gaseosa limpia es un residuo aprovechable.',
+    respuesta: true,
+    explicacion: 'El metal es aprovechable y va en la caneca blanca.'
+  },
+  {
+    texto: 'Reducir es lo mismo que reciclar.',
+    respuesta: false,
+    explicacion: 'Reducir es consumir menos; reciclar es transformar residuos en nuevos productos.'
+  },
+  {
+    texto: 'Un envase limpio y seco se recicla mejor que uno con restos de comida.',
+    respuesta: true,
+    explicacion: 'Los restos de comida pueden dañar todo el material que se recicla junto con ellos.'
+  },
+  {
+    texto: 'El icopor va en la caneca blanca.',
+    respuesta: false,
+    explicacion: 'El icopor es no aprovechable y va en la caneca negra.'
+  }
+];
+
+// 2. Guardamos los elementos de la página
+const vfJuego             = document.getElementById('vf-juego');
+const vfFinal             = document.getElementById('vf-final');
+const textoAfirmacion     = document.getElementById('afirmacion-vf');
+const contadorVF          = document.getElementById('contador-vf');
+const barraVF             = document.getElementById('barra-vf');
+const botonVerdadero      = document.getElementById('boton-verdadero');
+const botonFalso          = document.getElementById('boton-falso');
+const explicacionVF       = document.getElementById('explicacion-vf');
+const botonSiguienteVF    = document.getElementById('siguiente-vf');
+const tituloVF            = document.getElementById('titulo-vf');
+const puntajeVF           = document.getElementById('puntaje-vf');
+const botonReiniciarVF    = document.getElementById('reiniciar-vf');
+
+// 3. Variables que cambian durante el juego
+let listaAfirmaciones = mezclar(afirmaciones);
+let indiceVF = 0;
+let aciertosVF = 0;
+let respondidaVF = false;
+
+// 4. Mostrar la afirmación actual
+function mostrarAfirmacion() {
+  const actual = listaAfirmaciones[indiceVF];
+  respondidaVF = false;
+
+  textoAfirmacion.textContent = actual.texto;
+  contadorVF.textContent = 'Afirmación ' + (indiceVF + 1) + ' de ' + listaAfirmaciones.length;
+  barraVF.style.width = (indiceVF / listaAfirmaciones.length * 100) + '%';
+
+  explicacionVF.textContent = '';
+  explicacionVF.className = 'explicacion';
+  botonSiguienteVF.classList.add('oculto');
+
+  // Dejamos los dos botones listos para jugar otra vez
+  [botonVerdadero, botonFalso].forEach(function (boton) {
+    boton.disabled = false;
+    boton.classList.remove('correcta', 'incorrecta');
+  });
+}
+
+// 5. Qué pasa cuando eligen Verdadero o Falso
+function responderVF(eleccion, botonElegido) {
+  if (respondidaVF) return;
+  respondidaVF = true;
+
+  const actual = listaAfirmaciones[indiceVF];
+
+  // Bloqueamos los dos botones
+  botonVerdadero.disabled = true;
+  botonFalso.disabled = true;
+
+  // Resaltamos el botón correcto
+  const botonCorrecto = actual.respuesta ? botonVerdadero : botonFalso;
+  botonCorrecto.classList.add('correcta');
+
+  if (eleccion === actual.respuesta) {
+    aciertosVF++;
+    explicacionVF.textContent = '✅ ¡Correcto! ' + actual.explicacion;
+    explicacionVF.classList.add('bien');
+  } else {
+    botonElegido.classList.add('incorrecta');
+    explicacionVF.textContent = '❌ Casi. ' + actual.explicacion;
+    explicacionVF.classList.add('mal');
+  }
+
+  if (indiceVF === listaAfirmaciones.length - 1) {
+    botonSiguienteVF.textContent = 'Ver resultado 🏆';
+  } else {
+    botonSiguienteVF.textContent = 'Siguiente ➡️';
+  }
+  botonSiguienteVF.classList.remove('oculto');
+}
+
+// 6. Pasar a la siguiente afirmación (o al resultado)
+function siguienteAfirmacion() {
+  indiceVF++;
+
+  if (indiceVF < listaAfirmaciones.length) {
+    mostrarAfirmacion();
+  } else {
+    mostrarResultadoVF();
+  }
+}
+
+// 7. Mostrar la pantalla final
+function mostrarResultadoVF() {
+  barraVF.style.width = '100%';
+  vfJuego.classList.add('oculto');
+  vfFinal.classList.remove('oculto');
+
+  const porcentaje = aciertosVF / listaAfirmaciones.length * 100;
+
+  if (porcentaje >= 80) {
+    tituloVF.textContent = '🌟 ¡Eres un experto ecológico!';
+  } else if (porcentaje >= 50) {
+    tituloVF.textContent = '🌱 ¡Muy bien! Ya casi lo dominas';
+  } else {
+    tituloVF.textContent = '📚 ¡Sigue practicando!';
+  }
+
+  puntajeVF.textContent = 'Acertaste ' + aciertosVF + ' de ' + listaAfirmaciones.length;
+}
+
+// 8. Reiniciar el juego
+function reiniciarVF() {
+  listaAfirmaciones = mezclar(afirmaciones);
+  indiceVF = 0;
+  aciertosVF = 0;
+  vfFinal.classList.add('oculto');
+  vfJuego.classList.remove('oculto');
+  mostrarAfirmacion();
+}
+
+// 9. Conectar los botones
+botonVerdadero.addEventListener('click', function () {
+  responderVF(true, botonVerdadero);
+});
+
+botonFalso.addEventListener('click', function () {
+  responderVF(false, botonFalso);
+});
+
+botonSiguienteVF.addEventListener('click', siguienteAfirmacion);
+botonReiniciarVF.addEventListener('click', reiniciarVF);
+
+// 10. Arrancar al abrir la página
+mostrarAfirmacion();

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eco Juego: ¡Separa los residuos!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/animaciones.css">
+</head>
+<body>
+
+  <header class="encabezado">
+    <h1>♻️ ECO JUEGO</h1>
+    <p>¡Aprende a separar los residuos y cuida el planeta mientras juegas y te diviertes!</p>
+  </header>
+
+  <nav class="menu">
+    <button class="boton-menu activo" data-seccion="canecas">🗑️ Canecas</button>
+    <button class="boton-menu" data-seccion="quiz">❓ Quiz</button>
+    <button class="boton-menu" data-seccion="vf">✅ Verdadero o Falso</button>
+  </nav>
+
+  <main>
+   <section id="canecas" class="seccion visible">
+  <h2>Arrastra cada residuo a su caneca</h2>
+  <p class="instruccion">
+    Arrastra cada objeto a la caneca correcta. En el celular, toca el objeto y luego toca la caneca.
+  </p>
+
+  <div class="marcador">
+    <span>✅ Aciertos: <strong id="aciertos">0</strong></span>
+    <span>❌ Errores: <strong id="errores">0</strong></span>
+  </div>
+
+  <p id="mensaje" class="mensaje">¡Empieza a jugar!</p>
+
+  <div id="zona-residuos" class="zona-residuos"></div>
+
+  <div class="canecas">
+    <div class="caneca blanca" data-tipo="blanca">
+      <img class="icono-img" src="img/caneca-blanca.jpg" alt="Caneca blanca">
+      <h3>Caneca blanca</h3>
+      <p>Aprovechables</p>
+      <div class="contenido"></div>
+    </div>
+
+    <div class="caneca negra" data-tipo="negra">
+      <img class="icono-img" src="img/caneca-negra.jpg" alt="Caneca negra">
+      <h3>Caneca negra</h3>
+      <p>No aprovechables</p>
+      <div class="contenido"></div>
+    </div>
+
+    <div class="caneca roja" data-tipo="roja">
+      <img class="icono-img" src="img/caneca-roja.jpg" alt="Caneca roja">
+      <h3>Caneca roja</h3>
+      <p>Residuos peligrosos</p>
+      <div class="contenido"></div>
+    </div>
+
+    <div class="caneca linea" data-tipo="linea">
+      <img class="icono-img ancho" src="img/linea-amiga.jpg" alt="Línea amiga">
+      <h3>Línea amiga</h3>
+      <p>Residuos voluminosos</p>
+      <div class="contenido"></div>
+    </div>
+
+    <div class="caneca verde" data-tipo="verde">
+      <img class="icono-img" src="img/caneca-verde.jpg" alt="Caneca verde">
+      <h3>Caneca verde</h3>
+      <p>Orgánicos</p>
+      <div class="contenido"></div>
+    </div>
+  </div>
+
+  <button id="reiniciar" class="boton-juego">🔄 Jugar de nuevo</button>
+</section>
+
+    <section id="quiz" class="seccion">
+  <h2>Quiz de preguntas</h2>
+
+  <!-- Parte 1: las preguntas -->
+  <div id="quiz-juego">
+    <div class="barra-progreso">
+      <div id="barra-quiz" class="barra-relleno"></div>
+    </div>
+    <p id="contador-quiz" class="contador-quiz">Pregunta 1 de 10</p>
+
+    <h3 id="pregunta-quiz" class="pregunta"></h3>
+
+    <div id="opciones-quiz" class="opciones"></div>
+
+    <p id="explicacion-quiz" class="explicacion"></p>
+
+    <button id="siguiente-quiz" class="boton-juego oculto">Siguiente ➡️</button>
+  </div>
+
+  <!-- Parte 2: el resultado final (empieza escondido) -->
+  <div id="quiz-final" class="resultado oculto">
+    <h3 id="titulo-final"></h3>
+    <p id="puntaje-final" class="puntaje-grande"></p>
+    <button id="reiniciar-quiz" class="boton-juego">🔄 Intentar de nuevo</button>
+  </div>
+</section>
+
+    <section id="vf" class="seccion">
+  <h2>Verdadero o Falso</h2>
+
+  <!-- Parte 1: las afirmaciones -->
+  <div id="vf-juego">
+    <div class="barra-progreso">
+      <div id="barra-vf" class="barra-relleno"></div>
+    </div>
+    <p id="contador-vf" class="contador-quiz">Afirmación 1 de 10</p>
+
+    <h3 id="afirmacion-vf" class="pregunta"></h3>
+
+    <div class="botones-vf">
+      <button id="boton-verdadero" class="boton-vf verdadero">✅ Verdadero</button>
+      <button id="boton-falso" class="boton-vf falso">❌ Falso</button>
+    </div>
+
+    <p id="explicacion-vf" class="explicacion"></p>
+
+    <button id="siguiente-vf" class="boton-juego oculto">Siguiente ➡️</button>
+  </div>
+
+  <!-- Parte 2: el resultado final (empieza escondido) -->
+  <div id="vf-final" class="resultado oculto">
+    <h3 id="titulo-vf"></h3>
+    <p id="puntaje-vf" class="puntaje-grande"></p>
+    <button id="reiniciar-vf" class="boton-juego">🔄 Intentar de nuevo</button>
+  </div>
+</section>
+  </main>
+
+  <footer class="pie">
+    <p>Hecho con fines educativos por: Danna Valentina Prada</p>
+  </footer>
+
+  <script src="js/efectos.js"></script>
+  <script src="js/juego.js"></script>
+</body>
+</html>

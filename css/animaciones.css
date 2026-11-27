@@ -1,0 +1,127 @@
+/* ========== IMÁGENES DE LAS CANECAS ========== */
+.caneca .icono-img {
+  display: block;
+  width: 90px;
+  height: 90px;
+  max-width: 100%;
+  margin: 0 auto 8px;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+  pointer-events: none;
+}
+
+.caneca.sobre .icono-img {
+  transform: scale(1.18) rotate(-6deg);
+}
+
+.caneca.correcta .icono-img {
+  animation: saltito 0.6s ease;
+}
+
+@keyframes saltito {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40%      { transform: translateY(-14px) scale(1.15); }
+  70%      { transform: translateY(0) scale(0.95); }
+}
+
+/* ========== FOTOS DE RESIDUOS ========== */
+.residuo .foto {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.residuo.colocado .foto {
+  width: 28px;
+  height: 28px;
+}
+
+.residuo.colocado {
+  animation: caer-dentro 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes caer-dentro {
+  0%   { transform: translateY(-70px) scale(1.6); opacity: 0; }
+  60%  { transform: translateY(6px) scale(0.9); opacity: 1; }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ========== CONFETI ========== */
+.confeti {
+  position: fixed;
+  z-index: 999;
+  font-size: 1.6rem;
+  pointer-events: none;
+  animation: volar 1.2s ease-out forwards;
+}
+
+@keyframes volar {
+  0%   { transform: translate(0, 0) rotate(0) scale(0.5); opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 120px)) rotate(var(--giro)) scale(1.1); opacity: 0; }
+}
+
+/* ========== MASCOTA ========== */
+.mascota {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.mascota .cara {
+  font-size: 3.2rem;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+  animation: flotar 3s ease-in-out infinite;
+}
+
+.mascota .globo {
+  max-width: 220px;
+  padding: 10px 14px;
+  background: var(--blanco);
+  border: 2px solid var(--verde-medio);
+  border-radius: 16px 16px 4px 16px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--verde-oscuro);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.mascota.reaccion.feliz .cara  { animation: saltar 0.7s ease; }
+.mascota.reaccion.triste .cara { animation: sacudir 0.5s ease; }
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes saltar {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40%      { transform: translateY(-26px) scale(1.2) rotate(-8deg); }
+  70%      { transform: translateY(0) scale(0.95); }
+}
+
+/* La tarjeta nunca deja salir nada de su interior */
+.caneca {
+  overflow: hidden;
+}
+
+/* Seguro general: ninguna imagen dentro de una caneca se sale */
+.caneca img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Banner ancho (como Línea amiga): cabe completo dentro de la tarjeta */
+.caneca .icono-img.ancho {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  border-radius: 12px;
+}

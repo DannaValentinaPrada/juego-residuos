@@ -1,0 +1,513 @@
+/* ========== 1. VARIABLES (la paleta de colores) ========== */
+:root {
+  --verde-oscuro: #3f6b4f;
+  --verde-medio: #6a9c78;
+  --verde-claro: #dcebdc;
+  --crema: #f7f3e8;
+  --tierra: #8b6b4a;
+  --blanco: #ffffff;
+  --texto: #2f3a33;
+}
+
+/* ========== 2. BASE ========== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Nunito', Arial, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--texto);
+  background: var(--crema);
+}
+
+/* ========== 3. ENCABEZADO ========== */
+.encabezado {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--blanco);
+  background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-medio));
+  border-radius: 0 0 40px 40px;
+}
+
+.encabezado h1 {
+  font-size: 3rem;
+  font-weight: 800;
+}
+
+.encabezado p {
+  font-size: 1.3rem;
+  margin-top: 8px;
+}
+
+/* ========== 4. MENÚ ========== */
+.menu {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 25px 15px;
+}
+
+.boton-menu {
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  padding: 12px 24px;
+  border: 2px solid var(--verde-medio);
+  border-radius: 50px;
+  background: var(--blanco);
+  color: var(--verde-oscuro);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.boton-menu:hover {
+  background: var(--verde-claro);
+  transform: translateY(-2px);
+}
+
+.boton-menu.activo {
+  background: var(--verde-oscuro);
+  border-color: var(--verde-oscuro);
+  color: var(--blanco);
+}
+
+/* ========== 5. SECCIONES ========== */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px 30px;
+}
+
+.seccion {
+  display: none;
+  background: var(--blanco);
+  padding: 35px;
+  border-radius: 25px;
+  box-shadow: 0 6px 20px rgba(63, 107, 79, 0.15);
+}
+
+.seccion.visible {
+  display: block;
+  animation: aparecer 0.5s ease;
+}
+
+.seccion h2 {
+  font-size: 2rem;
+  color: var(--verde-oscuro);
+  margin-bottom: 15px;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(15px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== 6. PIE DE PÁGINA ========== */
+.pie {
+  text-align: center;
+  padding: 25px;
+  color: var(--tierra);
+  font-size: 1.1rem;
+}
+
+/* ========== 7. JUEGO DE CANECAS ========== */
+.instruccion {
+  margin-bottom: 20px;
+}
+
+.marcador {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  font-weight: 800;
+  font-size: 1.3rem;
+  margin-bottom: 15px;
+}
+
+.mensaje {
+  text-align: center;
+  background: var(--verde-claro);
+  color: var(--verde-oscuro);
+  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+/* --- Zona donde están los residuos --- */
+.zona-residuos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  min-height: 130px;
+  padding: 20px;
+  margin-bottom: 25px;
+  border: 3px dashed var(--verde-medio);
+  border-radius: 20px;
+  background: var(--crema);
+}
+
+/* --- Tarjetas de residuos --- */
+.residuo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 140px;
+  padding: 12px 8px;
+  background: var(--blanco);
+  border: 2px solid var(--verde-claro);
+  border-radius: 16px;
+  font-weight: 600;
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.residuo .emoji {
+  font-size: 2.5rem;
+}
+
+.residuo:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 14px rgba(63, 107, 79, 0.2);
+}
+
+.residuo.seleccionado {
+  border-color: var(--verde-oscuro);
+  background: var(--verde-claro);
+  transform: scale(1.08);
+}
+
+.residuo.arrastrando {
+  opacity: 0.4;
+}
+
+/* --- Canecas --- */
+.canecas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.caneca {
+  padding: 20px;
+  min-height: 220px;
+  text-align: center;
+  border: 4px solid transparent;
+  border-radius: 20px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.caneca .icono {
+  font-size: 2.5rem;
+}
+
+.caneca h3 {
+  font-size: 1.4rem;
+}
+
+.caneca.blanca {
+  background: #fafafa;
+  border-color: #cfcfcf;
+}
+
+.caneca.negra {
+  background: #3b3f3c;
+  color: var(--blanco);
+}
+
+.caneca.verde {
+  background: #cfe8cf;
+  border-color: var(--verde-medio);
+}
+
+.caneca.sobre {
+  transform: scale(1.04);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.caneca.correcta {
+  animation: acierto 0.6s ease;
+}
+
+.caneca.incorrecta {
+  animation: sacudir 0.5s ease;
+}
+
+/* --- Residuos ya acomodados dentro de la caneca --- */
+.contenido {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.residuo.colocado {
+  width: auto;
+  flex-direction: row;
+  padding: 4px 10px;
+  font-size: 0.95rem;
+  color: var(--texto);
+  cursor: default;
+}
+
+.residuo.colocado .emoji {
+  font-size: 1.2rem;
+}
+
+.residuo.colocado:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* --- Botón de reiniciar --- */
+.boton-juego {
+  display: block;
+  margin: 0 auto;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 50px;
+  background: var(--tierra);
+  color: var(--blanco);
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.boton-juego:hover {
+  background: var(--verde-oscuro);
+  transform: translateY(-2px);
+}
+
+/* --- Animaciones de acierto y error --- */
+@keyframes acierto {
+  0%   { box-shadow: 0 0 0 0 rgba(106, 156, 120, 0.9); }
+  100% { box-shadow: 0 0 0 25px rgba(106, 156, 120, 0); }
+}
+
+@keyframes sacudir {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-10px); }
+  75%      { transform: translateX(10px); }
+}
+
+/* ========== 8. QUIZ ========== */
+
+/* Clase para esconder cualquier elemento */
+.oculto {
+  display: none !important;
+}
+
+/* --- Barra de progreso --- */
+.barra-progreso {
+  width: 100%;
+  height: 14px;
+  background: var(--verde-claro);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.barra-relleno {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--verde-medio), var(--verde-oscuro));
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.contador-quiz {
+  font-weight: 600;
+  color: var(--tierra);
+  margin-bottom: 15px;
+}
+
+/* --- Pregunta --- */
+.pregunta {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  color: var(--texto);
+  margin-bottom: 20px;
+}
+
+/* --- Opciones de respuesta --- */
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.opcion {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-align: left;
+  padding: 16px 20px;
+  background: var(--blanco);
+  color: var(--texto);
+  border: 2px solid var(--verde-claro);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.opcion:hover:not(:disabled) {
+  background: var(--verde-claro);
+  border-color: var(--verde-medio);
+  transform: translateX(5px);
+}
+
+.opcion:disabled {
+  cursor: default;
+}
+
+.opcion.correcta {
+  background: #d8efd8;
+  border-color: var(--verde-medio);
+  color: var(--verde-oscuro);
+}
+
+.opcion.incorrecta {
+  background: #f8d9db;
+  border-color: #d9777f;
+  color: #7a2630;
+}
+
+/* --- Explicación --- */
+.explicacion {
+  min-height: 30px;
+  margin-bottom: 20px;
+  padding: 0;
+  border-radius: 15px;
+  font-weight: 600;
+}
+
+.explicacion.bien,
+.explicacion.mal {
+  padding: 14px 18px;
+}
+
+.explicacion.bien {
+  background: #e4f3e4;
+  color: var(--verde-oscuro);
+}
+
+.explicacion.mal {
+  background: #fbe9ea;
+  color: #7a2630;
+}
+
+/* --- Resultado final --- */
+.resultado {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.resultado h3 {
+  font-size: 2rem;
+  color: var(--verde-oscuro);
+  margin-bottom: 15px;
+}
+
+.puntaje-grande {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin-bottom: 25px;
+}
+
+/* ========== 9. VERDADERO O FALSO ========== */
+.botones-vf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.boton-vf {
+  flex: 1;
+  min-width: 160px;
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 800;
+  padding: 22px 15px;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.boton-vf.verdadero {
+  background: #e4f3e4;
+  border-color: var(--verde-medio);
+  color: var(--verde-oscuro);
+}
+
+.boton-vf.falso {
+  background: #fbe9ea;
+  border-color: #d9777f;
+  color: #7a2630;
+}
+
+.boton-vf:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Después de responder, los botones se bloquean y se opacan */
+.boton-vf:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* El botón correcto y el elegido mal se resaltan (van después de :disabled a propósito) */
+.boton-vf.correcta {
+  opacity: 1;
+  box-shadow: 0 0 0 5px rgba(106, 156, 120, 0.5);
+}
+
+.boton-vf.incorrecta {
+  opacity: 1;
+  box-shadow: 0 0 0 5px rgba(217, 119, 127, 0.5);
+}
+
+/* --- Imagen de cada caneca --- */
+.caneca .icono-img {
+  display: block;
+  width: 90px;
+  height: 90px;
+  max-width: 100%;
+  margin: 0 auto 8px;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+  pointer-events: none; /* para que el arrastre siga funcionando sobre la caneca */
+}
+
+/* Cuando pasas un residuo por encima, la caneca se agranda y se inclina */
+.caneca.sobre .icono-img {
+  transform: scale(1.18) rotate(-6deg);
+}
+
+/* Cuando aciertas, la caneca da un saltito */
+.caneca.correcta .icono-img {
+  animation: saltito 0.6s ease;
+}
+
+@keyframes saltito {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40%      { transform: translateY(-14px) scale(1.15); }
+  70%      { transform: translateY(0) scale(0.95); }
+}
