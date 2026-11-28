@@ -855,3 +855,97 @@ main {
 .boton-juego:hover {
   transform: translateY(-3px) scale(1.04);
 }
+
+/* ========== AJUSTES SOLO PARA CELULAR ========== */
+@media (max-width: 600px) {
+
+  /* 1. El contenedor: las canecas bajan de fila en vez de deslizarse */
+  .canecas {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin-bottom: 20px !important;
+  }
+
+  /* 2. Cada caneca ocupa un tercio: 3 arriba y 2 abajo centradas */
+  .caneca {
+    flex: 0 0 calc((100% - 16px) / 3) !important;
+    width: calc((100% - 16px) / 3) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 130px !important;
+    margin: 0 !important;
+    padding: 42px 8px 14px !important;
+    grid-column: auto !important;
+    justify-self: auto !important;
+  }
+
+  /* 3. La imagen de cada caneca */
+  .caneca .icono-img {
+    width: 52px !important;
+    height: 52px !important;
+    margin: 0 auto 4px !important;
+  }
+
+  /* La imagen de Línea amiga es rectangular */
+  .caneca .icono-img.ancho {
+    width: 100% !important;
+    height: 52px !important;
+  }
+
+  /* 4. Los textos */
+  .caneca h3 {
+    font-size: 0.8rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .caneca p {
+    font-size: 0.65rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .caneca .contador-caneca {
+    font-size: 0.65rem !important;
+    padding: 2px 6px !important;
+  }
+
+  /* 5. Los residuos que ya quedaron dentro de la caneca */
+  .caneca .contenido {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    margin-top: 6px !important;
+  }
+
+  .caneca .contenido .residuo {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden;
+  }
+
+  .caneca .contenido .residuo .foto {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+  }
+
+  .caneca .contenido .residuo .emoji {
+    font-size: 1rem !important;
+  }
+
+  .caneca .contenido .residuo span:not(.emoji) {
+    display: none !important;
+  }
+}
