@@ -368,3 +368,334 @@ main {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
+
+/* ========== RESIDUOS DENTRO DE LA CANECA: ICONOS PEQUEÑOS ========== */
+
+.caneca .contenido {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+/* La tarjeta se vuelve un círculo con solo la imagen */
+.caneca .contenido .residuo.colocado {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  border-radius: 50%;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Se oculta el nombre (queda visible al pasar el mouse) */
+.caneca .contenido .residuo.colocado > span:not(.emoji) {
+  display: none;
+}
+
+.caneca .contenido .residuo.colocado .foto {
+  width: 34px;
+  height: 34px;
+}
+
+.caneca .contenido .residuo.colocado .emoji {
+  font-size: 1.5rem;
+}
+
+/* Un pequeño zoom al pasar el mouse */
+.caneca .contenido .residuo.colocado:hover {
+  transform: scale(1.25);
+  z-index: 2;
+}
+
+/* ========== SIN BORDE DISCONTINUO EN LA ZONA DE RESIDUOS ========== */
+.zona-residuos {
+  border: none;
+}
+
+/* ========== CONTADOR DE CADA CANECA ========== */
+.contador-caneca {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 14px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #111;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+/* En la caneca negra el contador se ve oscuro para que no ciegue */
+.caneca.negra .contador-caneca {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.contador-caneca.sube {
+  animation: pop 0.4s ease;
+}
+
+/* ========== FLECHAS DEL CARRUSEL ========== */
+.carrusel-caja {
+  position: relative;
+  margin-bottom: 25px;
+}
+
+.carrusel-caja .zona-residuos {
+  margin-bottom: 0;
+}
+
+.flecha {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: var(--verde-oscuro);
+  color: var(--blanco);
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  transform: translateY(-50%);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.flecha.izq { left: -16px; }
+.flecha.der { right: -16px; }
+
+.flecha:hover {
+  background: var(--tierra);
+  transform: translateY(-50%) scale(1.12);
+}
+
+@media (max-width: 600px) {
+  .flecha { width: 38px; height: 38px; }
+  .flecha.izq { left: -8px; }
+  .flecha.der { right: -8px; }
+}
+
+/* ========== BOTÓN DE SONIDO ========== */
+.boton-sonido {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 600;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--verde-medio);
+  border-radius: 50%;
+  background: var(--blanco);
+  font-size: 1.4rem;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.boton-sonido:hover {
+  transform: scale(1.1);
+}
+
+/* ========== VENTANA EMERGENTE ========== */
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(30, 40, 33, 0.6);
+}
+
+.modal-caja {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px 24px;
+  background: var(--blanco);
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  animation: aparecer 0.35s ease;
+}
+
+.modal-caja h3 {
+  font-size: 1.8rem;
+  color: var(--verde-oscuro);
+  margin-bottom: 10px;
+}
+
+.modal-caja p {
+  margin-bottom: 14px;
+}
+
+.campo-nombre {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  color: #111;
+  border: 3px solid var(--verde-medio);
+  border-radius: 16px;
+}
+
+.campo-nombre:focus {
+  outline: none;
+  border-color: var(--verde-oscuro);
+  box-shadow: 0 0 0 4px rgba(106, 156, 120, 0.3);
+}
+
+.campo-nombre.sacudida {
+  animation: sacudir 0.5s ease;
+  border-color: #d9777f;
+}
+
+.modal-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.modal-botones .boton-juego {
+  margin: 0;
+}
+
+.boton-juego.secundario {
+  background: var(--verde-medio);
+}
+
+.boton-puntajes {
+  margin-top: 12px;
+}
+
+/* ========== RESUMEN FINAL ========== */
+.aviso-puesto {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.resumen-final {
+  font-weight: 600;
+  color: var(--tierra);
+}
+
+.puntos-final {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--verde-oscuro);
+  animation: pop 0.6s ease 0.2s both;
+}
+
+/* ========== TABLA DE PUNTAJES ========== */
+.tabla-caja {
+  overflow-x: auto;
+}
+
+.tabla-puntajes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.05rem;
+}
+
+.tabla-puntajes th {
+  padding: 8px 6px;
+  background: var(--verde-claro);
+  color: var(--verde-oscuro);
+}
+
+.tabla-puntajes td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--verde-claro);
+  color: #111;
+}
+
+.tabla-puntajes tr.mio td {
+  background: #fff7bf;
+  font-weight: 800;
+}
+
+/* ========== MARCADOR CON TIEMPO Y JUGADOR ========== */
+.marcador {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.enlace-boton {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--verde-oscuro);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ========== BARRA FIJA DEL JUGADOR ========== */
+.barra-jugador {
+  position: sticky;
+  top: 0;
+  z-index: 400;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 22px;
+  max-width: 900px;
+  margin: 0 auto 14px;
+  padding: 10px 18px;
+  background: var(--blanco);
+  border: 2px solid var(--verde-claro);
+  border-radius: 50px;
+  box-shadow: 0 4px 12px rgba(63, 107, 79, 0.15);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #111;
+}
+
+/* ✔ en el menú cuando una actividad está terminada */
+.boton-menu.hecha::after {
+  content: ' ✔';
+  color: #2e9b47;
+}
+
+.boton-menu.activo.hecha::after {
+  color: var(--blanco);
+}
+
+/* Resumen por actividad en el resultado final */
+.lista-resumen {
+  display: inline-block;
+  margin-bottom: 14px;
+  list-style: none;
+  text-align: left;
+  font-size: 1.1rem;
+  color: #111;
+}
+
+.lista-resumen li {
+  margin-bottom: 4px;
+}
+
+/* El botón de sonido pasa abajo a la izquierda para no tapar la barra */
+.boton-sonido {
+  top: auto;
+  right: auto;
+  bottom: 18px;
+  left: 14px;
+}

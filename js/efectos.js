@@ -64,3 +64,72 @@ function imagenResiduo(r) {
   return '<img class="foto" src="' + r.img + '" alt="' + r.nombre + '" ' +
          'onerror="this.outerHTML=\'<span class=emoji>' + r.emoji + '</span>\'">';
 }
+
+// ================== SONIDOS ==================
+let audioCtx = null;
+let sonidoActivo = true;
+
+// Una nota: frecuencia, cuándo empieza, cuánto dura, tipo de onda y volumen
+function tono(frecuencia, inicio, duracion, tipo, volumen) {
+  const osc = audioCtx.createOscillator();
+  const gan = audioCtx.createGain();
+  const t = audioCtx.currentTime + inicio;
+
+  osc.type = tipo || 'sine';
+  osc.frequency.value = frecuencia;
+  gan.gain.setValueAtTime(0.0001, t);
+  gan.gain.exponentialRampToValueAtTime(volumen || 0.2, t + 0.02);
+  gan.gain.exponentialRampToValueAtTime(0.0001, t + duracion);
+
+  osc.connect(gan);
+  gan.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + duracion + 0.05);
+}
+
+// nombre: 'clic', 'acierto', 'error' o 'final'
+function sonido(nombre) {
+  if (!sonidoActivo) return;
+
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    if (nombre === 'clic') {
+      tono(660, 0, 0.08, 'sine', 0.15);
+    } else if (nombre === 'acierto') {
+      tono(523, 0, 0.15, 'triangle', 0.2);
+      tono(659, 0.12, 0.15, 'triangle', 0.2);
+      tono(784, 0.24, 0.3, 'triangle', 0.2);
+    } else if (nombre === 'error') {
+      tono(220, 0, 0.18, 'sawtooth', 0.12);
+      tono(165, 0.16, 0.35, 'sawtooth', 0.12);
+    } else if (nombre === 'final') {
+      [523, 659, 784, 1047].forEach(function (f, i) {
+        tono(f, i * 0.14, 0.4, 'triangle', 0.2);
+      });
+    }
+  } catch (e) {
+    // si el navegador no permite audio, el juego sigue sin sonido
+  }
+}
+
+// Sonido de clic en botones y tarjetas de residuos
+document.addEventListener('click', function (evento) {
+  if (evento.target.closest('.boton-menu, .boton-juego, .residuo, .flecha')) {
+    sonido('clic');
+  }
+});
+
+// Botón para silenciar / activar el sonido
+const botonSonido = document.createElement('button');
+botonSonido.className = 'boton-sonido';
+botonSonido.textContent = '🔊';
+botonSonido.setAttribute('aria-label', 'Activar o silenciar sonido');
+botonSonido.addEventListener('click', function () {
+  sonidoActivo = !sonidoActivo;
+  botonSonido.textContent = sonidoActivo ? '🔊' : '🔇';
+});
+document.body.appendChild(botonSonido);

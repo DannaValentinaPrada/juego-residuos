@@ -111,7 +111,7 @@ zonaResiduos.addEventListener('dragend', function () { arrastrandoResiduo = fals
 
 function moverCarrusel() {
   const hayEspacioParaMover = zonaResiduos.scrollWidth > zonaResiduos.clientWidth + 5;
-  const pausado = sobreZona || arrastrandoResiduo || residuoSeleccionado;
+  const pausado = sobreZona || arrastrandoResiduo || residuoSeleccionado || Date.now() < pausaHasta;
 
   if (!sinMovimiento && !pausado && hayEspacioParaMover) {
     // Si algo movió el carrusel (por ejemplo, se quitó una tarjeta), nos sincronizamos
@@ -136,6 +136,36 @@ function moverCarrusel() {
 }
 
 requestAnimationFrame(moverCarrusel);
+
+// ===== Flechas del carrusel =====
+let pausaHasta = 0;
+
+// Envolvemos la zona de residuos para poner las flechas a los lados
+const cajaCarrusel = document.createElement('div');
+cajaCarrusel.className = 'carrusel-caja';
+zonaResiduos.parentNode.insertBefore(cajaCarrusel, zonaResiduos);
+cajaCarrusel.appendChild(zonaResiduos);
+
+function crearFlecha(texto, clase, direccion, etiqueta) {
+  const flecha = document.createElement('button');
+  flecha.className = 'flecha ' + clase;
+  flecha.textContent = texto;
+  flecha.setAttribute('aria-label', etiqueta);
+
+  // Mientras el mouse está sobre la flecha, el carrusel se queda quieto
+  flecha.addEventListener('mouseenter', function () { sobreZona = true; });
+  flecha.addEventListener('mouseleave', function () { sobreZona = false; });
+
+  flecha.addEventListener('click', function () {
+    pausaHasta = Date.now() + 3000; // pausa 3 segundos después del clic
+    zonaResiduos.scrollBy({ left: direccion * 330, behavior: 'smooth' });
+  });
+
+  cajaCarrusel.appendChild(flecha);
+}
+
+crearFlecha('◀', 'izq', -1, 'Ver residuos anteriores');
+crearFlecha('▶', 'der', 1, 'Ver más residuos');
 
   mezclar(residuos).forEach(function (residuo, indice) {
     const tarjeta = document.createElement('div');
@@ -189,6 +219,23 @@ function animar(caneca, clase) {
   }, 600);
 }
 
+// Contador de residuos dentro de cada caneca
+canecas.forEach(function (caneca) {
+  const etiqueta = document.createElement('span');
+  etiqueta.className = 'contador-caneca';
+  etiqueta.textContent = '0 residuos';
+  caneca.querySelector('.contenido').before(etiqueta);
+});
+
+function actualizarContadores() {
+  canecas.forEach(function (caneca) {
+    const cantidad = caneca.querySelectorAll('.contenido .residuo').length;
+    const etiqueta = caneca.querySelector('.contador-caneca');
+    etiqueta.textContent = cantidad + (cantidad === 1 ? ' residuo' : ' residuos');
+    if (cantidad > 0) reanimar(etiqueta, 'sube');
+  });
+}
+
 // 8. La función principal: soltar un residuo en una caneca
 function soltarEn(caneca, tarjeta) {
   if (!tarjeta) return;
@@ -202,10 +249,12 @@ function soltarEn(caneca, tarjeta) {
     tarjeta.classList.remove('seleccionado');
     tarjeta.classList.add('colocado');
     tarjeta.draggable = false;
+    tarjeta.title = tarjeta.dataset.nombre;
     caneca.querySelector('.contenido').appendChild(tarjeta);
+    actualizarContadores();
     mensaje.textContent = '¡Correcto! ' + tarjeta.dataset.nombre + ' va en la ' + nombreCaneca + ' 🎉';
     animar(caneca, 'correcta');
-    confeti(caneca);
+    confeti(caneca); sonido('acierto');
     mascota('feliz', '¡Muy bien!');
   } else {
     // ERROR: el residuo se queda donde estaba
@@ -213,7 +262,7 @@ function soltarEn(caneca, tarjeta) {
     textoErrores.textContent = errores;
     mensaje.textContent = 'Ups, ' + tarjeta.dataset.nombre + ' no va en la ' + nombreCaneca + '. ¡Inténtalo de nuevo!';
     animar(caneca, 'incorrecta');
-    mascota('triste', '¡Casi! Inténtalo otra vez');
+    mascota('triste', '¡Casi! Inténtalo otra vez'); sonido('error');
   }
 
   residuoSeleccionado = null;
@@ -224,6 +273,8 @@ function soltarEn(caneca, tarjeta) {
 function revisarFinal() {
   if (zonaResiduos.children.length === 0) {
     mensaje.textContent = '🌍 ¡Excelente! Separaste todos los residuos con ' + errores + ' error(es).';
+    setTimeout(function () { sonido('final'); }, 600);
+    actividadTerminada('canecas', aciertos, errores, aciertos);
   }
 }
 
@@ -271,6 +322,8 @@ function reiniciarJuego() {
   document.querySelectorAll('.contenido').forEach(function (contenido) {
     contenido.innerHTML = '';
   });
+
+  actualizarContadores();
 
   crearResiduos();
 }
@@ -427,10 +480,12 @@ function responder(indice, boton) {
     puntajeQuiz++;
     explicacionQuiz.textContent = '✅ ¡Correcto! ' + actual.explicacion;
     explicacionQuiz.classList.add('bien');
+    sonido('acierto');
   } else {
     boton.classList.add('incorrecta');
     explicacionQuiz.textContent = '❌ Casi. ' + actual.explicacion;
     explicacionQuiz.classList.add('mal');
+    sonido('error');
   }
 
   // Cambiamos el texto del botón si es la última pregunta
@@ -461,7 +516,7 @@ function mostrarResultado() {
 
   const porcentaje = puntajeQuiz / listaPreguntas.length * 100;
 
-  if (porcentaje >= 80) {
+   if (porcentaje >= 80) {
     tituloFinal.textContent = '🌟 ¡Eres un experto ecológico!';
   } else if (porcentaje >= 50) {
     tituloFinal.textContent = '🌱 ¡Muy bien! Ya casi lo dominas';
@@ -469,7 +524,10 @@ function mostrarResultado() {
     tituloFinal.textContent = '📚 ¡Sigue practicando!';
   }
 
+  sonido('final');
+
   puntajeFinal.textContent = 'Acertaste ' + puntajeQuiz + ' de ' + listaPreguntas.length;
+  actividadTerminada('quiz', puntajeQuiz, listaPreguntas.length - puntajeQuiz, listaPreguntas.length);
 }
 
 // 8. Reiniciar el quiz
@@ -604,10 +662,12 @@ function responderVF(eleccion, botonElegido) {
     aciertosVF++;
     explicacionVF.textContent = '✅ ¡Correcto! ' + actual.explicacion;
     explicacionVF.classList.add('bien');
+    sonido('acierto');
   } else {
     botonElegido.classList.add('incorrecta');
     explicacionVF.textContent = '❌ Casi. ' + actual.explicacion;
     explicacionVF.classList.add('mal');
+    sonido('error');
   }
 
   if (indiceVF === listaAfirmaciones.length - 1) {
@@ -637,7 +697,7 @@ function mostrarResultadoVF() {
 
   const porcentaje = aciertosVF / listaAfirmaciones.length * 100;
 
-  if (porcentaje >= 80) {
+    if (porcentaje >= 80) {
     tituloVF.textContent = '🌟 ¡Eres un experto ecológico!';
   } else if (porcentaje >= 50) {
     tituloVF.textContent = '🌱 ¡Muy bien! Ya casi lo dominas';
@@ -645,7 +705,10 @@ function mostrarResultadoVF() {
     tituloVF.textContent = '📚 ¡Sigue practicando!';
   }
 
+  sonido('final');
+
   puntajeVF.textContent = 'Acertaste ' + aciertosVF + ' de ' + listaAfirmaciones.length;
+  actividadTerminada('vf', aciertosVF, listaAfirmaciones.length - aciertosVF, listaAfirmaciones.length);
 }
 
 // 8. Reiniciar el juego
