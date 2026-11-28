@@ -1,13 +1,12 @@
 // ================== PUNTAJES GENERALES (se carga DESPUÉS de juego.js) ==================
 
-// ----- Cómo se calculan los puntos (puedes cambiar estos números) -----
 const PUNTOS_ACIERTO = 100;
 const PUNTOS_ERROR = 20;
 const SEGUNDOS_BONO = 900;
 const PUNTOS_POR_SEGUNDO = 1;
 
 const TOTAL_ACTIVIDADES = 3;
-const CLAVE_PUNTAJES = 'ecojuego-puntajes-v2'; // v2: tabla nueva, no se mezcla con la anterior
+const CLAVE_PUNTAJES = 'ecojuego-puntajes-v2';
 const CLAVE_JUGADOR = 'ecojuego-jugador';
 const NOMBRES_ACTIVIDADES = {
   canecas: '🗑️ Canecas',
@@ -20,27 +19,6 @@ let inicioJuego = 0;
 let relojJuego = null;
 let partidaActiva = false;
 let resultados = {};
-
-// ----- Guardar y leer en el navegador -----
-function leerPuntajes() {
-  try {
-    return JSON.parse(localStorage.getItem(CLAVE_PUNTAJES)) || [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function guardarLista(lista) {
-  try {
-    localStorage.setItem(CLAVE_PUNTAJES, JSON.stringify(lista));
-  } catch (e) { /* si no deja guardar, el juego sigue igual */ }
-}
-
-try {
-  nombreJugador = localStorage.getItem(CLAVE_JUGADOR) || '';
-} catch (e) {
-  nombreJugador = '';
-}
 
 // ----- Utilidades -----
 function formatoTiempo(segundos) {
@@ -59,6 +37,68 @@ function limpiar(texto) {
 function calcularPuntos(aciertos, errores, segundos) {
   const bono = Math.max(0, SEGUNDOS_BONO - segundos) * PUNTOS_POR_SEGUNDO;
   return Math.max(0, aciertos * PUNTOS_ACIERTO - errores * PUNTOS_ERROR + bono);
+}
+
+function ordenar(lista) {
+  return lista.sort(function (a, b) {
+    return b.puntos - a.puntos || a.segundos - b.segundos;
+  });
+}
+
+// Si la base de datos no responde en unos segundos, seguimos sin ella
+function conTiempo(promesa, ms) {
+  return Promise.race([
+    promesa,
+    new Promise(function (_, rechazar) {
+      setTimeout(function () { rechazar(new Error('tiempo agotado')); }, ms);
+    })
+  ]);
+}
+
+try {
+  nombreJugador = localStorage.getItem(CLAVE_JUGADOR) || '';
+} catch (e) {
+  nombreJugador = '';
+}
+
+// ----- Respaldo: tabla guardada solo en este equipo -----
+function leerLocal() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_PUNTAJES)) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function guardarLocal(entrada) {
+  const lista = leerLocal();
+  lista.push(entrada);
+  const top = ordenar(lista).slice(0, 10);
+  try { localStorage.setItem(CLAVE_PUNTAJES, JSON.stringify(top)); } catch (e) {}
+  return top;
+}
+
+// ----- Tabla compartida (Firebase) -----
+function hayBase() {
+  return window.baseDatos && window.baseDatos.conectada;
+}
+
+async function leerTop() {
+  if (hayBase()) {
+    try {
+      const lista = await conTiempo(window.baseDatos.top(), 7000);
+      return { lista: ordenar(lista).slice(0, 10), enLinea: true };
+    } catch (e) {
+      console.warn('No se pudo leer la tabla en línea:', e);
+    }
+  }
+  return { lista: leerLocal(), enLinea: false };
+}
+
+function notaOrigen(enLinea) {
+  return enLinea
+    ? '<p class="nota-origen">🌐 Tabla compartida con todos los equipos</p>'
+    : '<p class="nota-origen">💾 Sin conexión: esta tabla solo está en este equipo</p>';
 }
 
 // ----- Ventana emergente (modal) -----
@@ -81,7 +121,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && !document.getElementById('campo-nombre')) cerrarModal();
 });
 
-// ----- Barra fija: jugador, tiempo y progreso (visible en las 3 secciones) -----
+// ----- Barra fija: jugador, tiempo y progreso -----
 document.querySelector('.menu').insertAdjacentHTML('afterend',
   '<div class="barra-jugador">' +
     '<span>👤 <strong id="nombre-jugador"></strong> ' +
@@ -114,7 +154,6 @@ function iniciarPartida() {
   relojJuego = setInterval(mostrarTiempo, 250);
 }
 
-// Empieza una partida desde cero: reinicia las 3 actividades y el cronómetro
 function nuevaPartida() {
   resultados = {};
   reiniciarJuego();
@@ -183,23 +222,33 @@ function tablaHTML(lista, idResaltado) {
     '<tbody>' + filas + '</tbody></table></div>';
 }
 
-function verPuntajes() {
+async function verPuntajes() {
+  abrirModal('<h3>🏆 Los 10 mejores</h3><p>Cargando… ⏳</p>');
+  const r = await leerTop();
+
+  // El botón de borrar solo existe para la tabla local (la compartida se limpia desde Firebase)
+  const botonBorrar = r.enLinea ? '' :
+    '<button id="borrar-tabla" class="boton-juego secundario">🗑️ Borrar tabla</button>';
+
   abrirModal(
     '<h3>🏆 Los 10 mejores</h3>' +
-    tablaHTML(leerPuntajes(), null) +
+    tablaHTML(r.lista, null) +
+    notaOrigen(r.enLinea) +
     '<div class="modal-botones">' +
-      '<button id="cerrar-tabla" class="boton-juego">Cerrar</button>' +
-      '<button id="borrar-tabla" class="boton-juego secundario">🗑️ Borrar tabla</button>' +
+      '<button id="cerrar-tabla" class="boton-juego">Cerrar</button>' + botonBorrar +
     '</div>'
   );
 
   document.getElementById('cerrar-tabla').addEventListener('click', cerrarModal);
-  document.getElementById('borrar-tabla').addEventListener('click', function () {
-    if (confirm('¿Seguro que quieres borrar todos los puntajes?')) {
-      guardarLista([]);
-      verPuntajes();
-    }
-  });
+  const borrar = document.getElementById('borrar-tabla');
+  if (borrar) {
+    borrar.addEventListener('click', function () {
+      if (confirm('¿Seguro que quieres borrar los puntajes de este equipo?')) {
+        try { localStorage.removeItem(CLAVE_PUNTAJES); } catch (e) {}
+        verPuntajes();
+      }
+    });
+  }
 }
 
 // ----- Cada actividad avisa aquí cuando termina -----
@@ -237,7 +286,6 @@ function terminarPartida() {
   });
 
   const entrada = {
-    id: Date.now(),
     nombre: nombreJugador || 'Anónimo',
     aciertos: aciertos,
     errores: errores,
@@ -246,24 +294,6 @@ function terminarPartida() {
     puntos: calcularPuntos(aciertos, errores, segundos)
   };
 
-  const lista = leerPuntajes();
-  lista.push(entrada);
-  lista.sort(function (a, b) {
-    return b.puntos - a.puntos || a.segundos - b.segundos;
-  });
-  const top = lista.slice(0, 10);
-  guardarLista(top);
-
-  const posicion = top.findIndex(function (p) { return p.id === entrada.id; });
-  let aviso;
-  if (posicion === 0) {
-    aviso = '🥇 ¡Eres el número 1!';
-  } else if (posicion >= 0) {
-    aviso = '🎉 ¡Quedaste en el puesto ' + (posicion + 1) + '!';
-  } else {
-    aviso = 'No entraste al Top 10 esta vez. ¡Inténtalo de nuevo!';
-  }
-
   const detalle = ['canecas', 'quiz', 'vf'].map(function (clave) {
     const r = resultados[clave];
     return '<li>' + NOMBRES_ACTIVIDADES[clave] + ': <strong>' + r.aciertos +
@@ -271,7 +301,40 @@ function terminarPartida() {
   }).join('');
 
   // Esperamos un momento para que se vea el mensaje de la última actividad
-  setTimeout(function () {
+  setTimeout(async function () {
+    abrirModal(
+      '<h3>🌍 ¡Completaste las 3 actividades!</h3>' +
+      '<p>Guardando tu resultado… ⏳</p>'
+    );
+
+    // 1) Guardamos: primero en la base de datos; si falla, en este equipo
+    let guardadoEnLinea = false;
+    if (hayBase()) {
+      try {
+        entrada.id = await conTiempo(window.baseDatos.guardar(entrada), 7000);
+        guardadoEnLinea = true;
+      } catch (e) {
+        console.warn('No se pudo guardar en línea:', e);
+      }
+    }
+    if (!guardadoEnLinea) {
+      entrada.id = 'local-' + Date.now();
+      guardarLocal(entrada);
+    }
+
+    // 2) Leemos el Top 10
+    const r = guardadoEnLinea ? await leerTop() : { lista: leerLocal(), enLinea: false };
+    const posicion = r.lista.findIndex(function (p) { return p.id === entrada.id; });
+
+    let aviso;
+    if (posicion === 0) {
+      aviso = '🥇 ¡Eres el número 1!';
+    } else if (posicion >= 0) {
+      aviso = '🎉 ¡Quedaste en el puesto ' + (posicion + 1) + '!';
+    } else {
+      aviso = 'No entraste al Top 10 esta vez. ¡Inténtalo de nuevo!';
+    }
+
     abrirModal(
       '<h3>🌍 ¡Completaste las 3 actividades!</h3>' +
       '<p class="aviso-puesto">' + aviso + '</p>' +
@@ -279,7 +342,8 @@ function terminarPartida() {
       '<p class="resumen-final">✅ ' + aciertos + ' de ' + de + ' aciertos &nbsp; ⏱️ ' +
       formatoTiempo(segundos) + '</p>' +
       '<p class="puntos-final">' + entrada.puntos + ' puntos</p>' +
-      tablaHTML(top, entrada.id) +
+      tablaHTML(r.lista, entrada.id) +
+      notaOrigen(r.enLinea && guardadoEnLinea) +
       '<div class="modal-botones">' +
         '<button id="jugar-otra" class="boton-juego">🔄 Nueva partida</button>' +
         '<button id="cerrar-final" class="boton-juego secundario">Cerrar</button>' +
@@ -287,10 +351,11 @@ function terminarPartida() {
     );
 
     if (posicion >= 0) confeti(cajaModal);
+    sonido('final');
 
     document.getElementById('jugar-otra').addEventListener('click', function () {
       cerrarModal();
-      pedirNombre(nuevaPartida); // permite que entre otro estudiante
+      pedirNombre(nuevaPartida);
     });
     document.getElementById('cerrar-final').addEventListener('click', cerrarModal);
   }, 1200);

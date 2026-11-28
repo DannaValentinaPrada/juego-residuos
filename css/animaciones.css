@@ -699,3 +699,159 @@ main {
   bottom: 18px;
   left: 14px;
 }
+
+/* ========== FONDO ANIMADO ========== */
+.fondo-animado {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fondo-animado span {
+  position: absolute;
+  bottom: -60px;
+  opacity: 0.55;
+  animation: subir linear infinite;
+}
+
+@keyframes subir {
+  0%   { transform: translate(0, 0) rotate(0); }
+  50%  { transform: translate(30px, -55vh) rotate(180deg); }
+  100% { transform: translate(-20px, -115vh) rotate(360deg); }
+}
+
+/* ========== ENCABEZADO CON DEGRADADO EN MOVIMIENTO ========== */
+.encabezado {
+  background: linear-gradient(120deg, #3f6b4f, #4fa36b, #3a9bb0, #6a9c78, #3f6b4f);
+  background-size: 300% 300%;
+  animation: degradado 12s ease infinite;
+}
+
+.encabezado h1 {
+  display: inline-block;
+  animation: mecer 4s ease-in-out infinite;
+}
+
+@keyframes degradado {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+@keyframes mecer {
+  0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+  50%      { transform: rotate(1.5deg) translateY(-4px); }
+}
+
+/* ========== MENÚ: UN COLOR PARA CADA ACTIVIDAD ========== */
+.boton-menu[data-seccion="canecas"] { border-color: #4fa36b; color: #2d6b45; }
+.boton-menu[data-seccion="quiz"]    { border-color: #3b82c4; color: #1f5a91; }
+.boton-menu[data-seccion="vf"]      { border-color: #e08a1e; color: #94560a; }
+
+.boton-menu[data-seccion="canecas"].activo { background: #3f8f5a; border-color: #3f8f5a; color: #fff; }
+.boton-menu[data-seccion="quiz"].activo    { background: #3b82c4; border-color: #3b82c4; color: #fff; }
+.boton-menu[data-seccion="vf"].activo      { background: #e08a1e; border-color: #e08a1e; color: #fff; }
+
+.boton-menu:hover {
+  transform: translateY(-4px) rotate(-1.5deg);
+}
+
+/* ========== SECCIONES CON SU PROPIO COLOR ========== */
+#canecas {
+  background: linear-gradient(180deg, #eaf8e6, #fff 45%);
+  border-top: 8px solid #4fa36b;
+}
+
+#quiz {
+  background: linear-gradient(180deg, #e6f1ff, #fff 45%);
+  border-top: 8px solid #3b82c4;
+}
+
+#vf {
+  background: linear-gradient(180deg, #fff0da, #fff 45%);
+  border-top: 8px solid #e08a1e;
+}
+
+#quiz h2 { color: #2a5f94; }
+#vf h2   { color: #a95f0a; }
+
+#barra-quiz {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.3) 0 10px, transparent 10px 20px),
+    linear-gradient(90deg, #6ab0f0, #2a6fb5);
+}
+
+#barra-vf {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.3) 0 10px, transparent 10px 20px),
+    linear-gradient(90deg, #f5b04a, #d9780f);
+}
+
+/* ========== MARCADOR EN PASTILLAS DE COLOR ========== */
+.marcador span {
+  padding: 6px 18px;
+  border-radius: 50px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.marcador span:nth-child(1) { background: #dcf5d0; }
+.marcador span:nth-child(2) { background: #ffd9d6; }
+
+/* ========== CANECAS: SE MECEN SUAVEMENTE ========== */
+.canecas .caneca:not(.sobre):not(.correcta):not(.incorrecta) {
+  animation: balanceo 4s ease-in-out infinite;
+}
+
+.canecas .caneca:nth-child(2) { animation-delay: 0.4s !important; }
+.canecas .caneca:nth-child(3) { animation-delay: 0.8s !important; }
+.canecas .caneca:nth-child(4) { animation-delay: 1.2s !important; }
+.canecas .caneca:nth-child(5) { animation-delay: 1.6s !important; }
+
+@keyframes balanceo {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50%      { transform: translateY(-5px) rotate(0.8deg); }
+}
+
+/* Los residuos hacen un bamboleo al pasar el mouse */
+.residuo:hover .foto,
+.residuo:hover .emoji {
+  animation: bambolear 0.5s ease;
+}
+
+@keyframes bambolear {
+  0%, 100% { transform: rotate(0); }
+  25%      { transform: rotate(-10deg) scale(1.1); }
+  75%      { transform: rotate(10deg) scale(1.1); }
+}
+
+/* ========== QUIZ: OPCIONES DE DIFERENTES COLORES ========== */
+.opcion:nth-child(1):not(.correcta):not(.incorrecta) { background: #e6f1ff; border-color: #a9cbee; }
+.opcion:nth-child(2):not(.correcta):not(.incorrecta) { background: #fff4cf; border-color: #ecd47a; }
+.opcion:nth-child(3):not(.correcta):not(.incorrecta) { background: #ffe3f0; border-color: #eeb0cf; }
+.opcion:nth-child(4):not(.correcta):not(.incorrecta) { background: #e4f7ea; border-color: #a7d9b6; }
+
+.opcion:hover:not(:disabled) {
+  filter: brightness(0.96);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* ========== VERDADERO / FALSO: BOTONES VIVOS ========== */
+.boton-vf.verdadero:not(:disabled) { animation: balanceo 3s ease-in-out infinite; }
+.boton-vf.falso:not(:disabled)     { animation: balanceo 3s ease-in-out 0.5s infinite; }
+
+/* ========== BOTONES "SIGUIENTE" CON LATIDO ========== */
+#siguiente-quiz,
+#siguiente-vf {
+  background: linear-gradient(135deg, #4fa36b, #3a9bb0);
+  animation: latido-boton 1.4s ease-in-out infinite;
+}
+
+@keyframes latido-boton {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
+
+.boton-juego:hover {
+  transform: translateY(-3px) scale(1.04);
+}

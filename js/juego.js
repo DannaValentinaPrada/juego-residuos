@@ -735,3 +735,5 @@ botonReiniciarVF.addEventListener('click', reiniciarVF);
 
 // 10. Arrancar al abrir la página
 mostrarAfirmacion();
+
+CUANTOS_POR_CANECA = 1;

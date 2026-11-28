@@ -133,3 +133,21 @@ botonSonido.addEventListener('click', function () {
   botonSonido.textContent = sonidoActivo ? '🔊' : '🔇';
 });
 document.body.appendChild(botonSonido);
+
+// ===== Fondo con hojitas y gotas flotando =====
+(function () {
+  const fondo = document.createElement('div');
+  fondo.className = 'fondo-animado';
+  const iconos = ['🍃', '🌱', '♻️', '🌿', '💧', '🌍', '🍂'];
+
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement('span');
+    h.textContent = iconos[i % iconos.length];
+    h.style.left = (Math.random() * 100) + '%';
+    h.style.fontSize = (1.2 + Math.random() * 1.6) + 'rem';
+    h.style.animationDuration = (12 + Math.random() * 14) + 's';
+    h.style.animationDelay = (-Math.random() * 20) + 's';
+    fondo.appendChild(h);
+  }
+  document.body.prepend(fondo);
+})();
