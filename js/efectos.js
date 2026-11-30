@@ -151,3 +151,88 @@ document.body.appendChild(botonSonido);
   }
   document.body.prepend(fondo);
 })();
+
+// ================== BOTELLITA AYUDANTE (da pistas después de varios errores) ==================
+
+// Cada cuántos errores aparece la pista (para probar rápido, pon 1)
+const ERRORES_PARA_PISTA = 2;
+
+// La pista de cada caneca: describe la categoría sin decir el color
+const PISTAS_POR_CANECA = {
+  blanca: 'Piensa: ¿puede tener una segunda vida? ♻️',
+  negra:  'Piensa: ¿de verdad se puede reciclar? 🤔',
+  roja:   'Ojo: ¿podría lastimar o contaminar? ⚠️',
+  verde:  'Piensa: ¿de dónde viene? 🌿',
+  linea:  'Piensa: ¿cabe en una caneca normal? 📏'
+};
+
+// El dibujo de la botella
+const SVG_BOTELLITA = `
+<svg viewBox="0 -20 100 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Botellita ayudante">
+  <!-- Hojita sobre la tapa -->
+  <path d="M50 4 C50 -6 58 -11 67 -9 C65 0 58 4 50 4 Z" fill="#6a9c78"/>
+  <!-- Tapa -->
+  <rect x="38" y="4" width="24" height="13" rx="3" fill="#3f9a4d"/>
+  <!-- Cuerpo de la botella -->
+  <path d="M40 17 L60 17 L60 30 C60 38 82 42 82 62 L82 138 C82 150 74 156 64 156 L36 156 C26 156 18 150 18 138 L18 62 C18 42 40 38 40 30 Z"
+        fill="#cdeefa" stroke="#6bb8d8" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Brillo -->
+  <path d="M27 66 L27 128" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+  <!-- Ojos -->
+  <g class="ojo">
+    <ellipse cx="38" cy="88" rx="8" ry="9" fill="#ffffff" stroke="#2f3a33" stroke-width="1.5"/>
+    <circle cx="39" cy="89" r="4.5" fill="#2f3a33"/>
+    <circle cx="40.6" cy="87.2" r="1.5" fill="#ffffff"/>
+  </g>
+  <g class="ojo">
+    <ellipse cx="62" cy="88" rx="8" ry="9" fill="#ffffff" stroke="#2f3a33" stroke-width="1.5"/>
+    <circle cx="63" cy="89" r="4.5" fill="#2f3a33"/>
+    <circle cx="64.6" cy="87.2" r="1.5" fill="#ffffff"/>
+  </g>
+  <!-- Pestañas -->
+  <g stroke="#2f3a33" stroke-width="2" stroke-linecap="round">
+    <path d="M31 82 L26 78"/><path d="M35 79.5 L32 74"/><path d="M40 78.5 L40 73"/>
+    <path d="M69 82 L74 78"/><path d="M65 79.5 L68 74"/><path d="M60 78.5 L60 73"/>
+  </g>
+  <!-- Mejillas -->
+  <ellipse cx="28" cy="102" rx="5" ry="3" fill="#ff9fb2" opacity="0.6"/>
+  <ellipse cx="72" cy="102" rx="5" ry="3" fill="#ff9fb2" opacity="0.6"/>
+  <!-- Sonrisa -->
+  <path d="M43 104 Q50 113 57 104" stroke="#2f3a33" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Símbolo de reciclaje -->
+  <text x="50" y="142" font-size="14" text-anchor="middle">♻️</text>
+</svg>`;
+
+// Armamos la botellita y la agregamos a la página (escondida)
+const botellita = document.createElement('div');
+botellita.className = 'botellita oculto';
+botellita.innerHTML =
+  '<div class="botellita-cuerpo">' + SVG_BOTELLITA + '</div>' +
+  '<div class="botellita-globo">' +
+    '<button class="botellita-cerrar" aria-label="Cerrar pista">✕</button>' +
+    '<strong>💡 ¡Pista!</strong>' +
+    '<p class="botellita-texto"></p>' +
+  '</div>';
+document.body.appendChild(botellita);
+
+const botellitaTexto = botellita.querySelector('.botellita-texto');
+let temporizadorBotellita;
+
+// Mostrar la botellita con una pista
+function botellitaPista(texto) {
+  botellitaTexto.textContent = texto;
+  botellita.classList.remove('oculto');
+  reanimar(botellita, 'entra');
+  sonido('clic');
+
+  clearTimeout(temporizadorBotellita);
+  temporizadorBotellita = setTimeout(ocultarBotellita, 10000);
+}
+
+// Esconder la botellita
+function ocultarBotellita() {
+  clearTimeout(temporizadorBotellita);
+  botellita.classList.add('oculto');
+}
+
+botellita.querySelector('.botellita-cerrar').addEventListener('click', ocultarBotellita);

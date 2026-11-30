@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Eco Juego: ¡Separa los residuos!</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♻️</text></svg>">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilos.css">
   <link rel="stylesheet" href="css/animaciones.css">
@@ -104,17 +105,45 @@
   </div>
 </section>
 
-    <section id="vf" class="seccion">
+   <section id="vf" class="seccion">
   <h2>Verdadero o Falso</h2>
 
-  <!-- Parte 1: las afirmaciones -->
-  <div id="vf-juego">
+  <!-- Parte 1: pantalla de inicio -->
+  <div id="vf-inicio" class="inicio-vf">
+    <p class="inicio-emoji">⏱️</p>
+    <h3>¡Reto contrarreloj!</h3>
+    <p>
+      Tienes <strong>5 minutos</strong> para responder todas las afirmaciones.
+      ¡Escucha el tic tac y no pierdas tiempo!
+    </p>
+    <button id="boton-comenzar-vf" class="boton-juego">▶️ Comenzar</button>
+  </div>
+
+  <!-- Parte 2: el juego (empieza escondido) -->
+  <div id="vf-juego" class="oculto">
+
+    <div id="reloj-vf" class="reloj-vf">
+      <div class="reloj-cara">
+        <div id="manecilla-vf" class="manecilla"></div>
+        <div class="reloj-centro"></div>
+      </div>
+      <span id="tiempo-vf" class="tiempo-vf">5:00</span>
+    </div>
+
+    <div class="marcador">
+      <span>🎯 Aciertos: <strong id="aciertos-vf">0</strong></span>
+      <span>🔥 Racha: <strong id="racha-vf">0</strong></span>
+    </div>
+
     <div class="barra-progreso">
       <div id="barra-vf" class="barra-relleno"></div>
     </div>
     <p id="contador-vf" class="contador-quiz">Afirmación 1 de 10</p>
 
-    <h3 id="afirmacion-vf" class="pregunta"></h3>
+    <div id="tarjeta-vf" class="tarjeta-vf">
+      <span id="icono-tarjeta-vf" class="tarjeta-icono">🤔</span>
+      <h3 id="afirmacion-vf" class="pregunta"></h3>
+    </div>
 
     <div class="botones-vf">
       <button id="boton-verdadero" class="boton-vf verdadero">✅ Verdadero</button>
@@ -126,7 +155,7 @@
     <button id="siguiente-vf" class="boton-juego oculto">Siguiente ➡️</button>
   </div>
 
-  <!-- Parte 2: el resultado final (empieza escondido) -->
+  <!-- Parte 3: el resultado final (empieza escondido) -->
   <div id="vf-final" class="resultado oculto">
     <h3 id="titulo-vf"></h3>
     <p id="puntaje-vf" class="puntaje-grande"></p>

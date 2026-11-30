@@ -118,7 +118,12 @@ function cerrarModal() {
 }
 
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && !document.getElementById('campo-nombre')) cerrarModal();
+  if (e.key === 'Escape' &&
+      !document.getElementById('campo-nombre') &&
+      !document.getElementById('boton-comenzar-juego') &&
+      !document.querySelector('.cuenta-numero')) {
+    cerrarModal();
+  }
 });
 
 // ----- Barra fija: jugador, tiempo y progreso -----
@@ -190,14 +195,75 @@ function pedirNombre(alTerminar) {
     nombreJugador = nombre;
     textoJugador.textContent = nombre;
     try { localStorage.setItem(CLAVE_JUGADOR, nombre); } catch (e) {}
-    cerrarModal();
-    alTerminar();
+    mostrarInstrucciones(alTerminar);
   }
 
   document.getElementById('boton-empezar').addEventListener('click', confirmar);
   campo.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') confirmar();
   });
+}
+
+// ----- Instrucciones: la partida empieza cuando la persona toca "Comenzar" -----
+function mostrarInstrucciones(alTerminar) {
+  abrirModal(
+    '<h3>📋 ¿Cómo se juega?</h3>' +
+    '<p>¡Hola, <strong>' + limpiar(nombreJugador) + '</strong>! Para terminar el reto debes completar ' +
+    TOTAL_ACTIVIDADES + ' actividades:</p>' +
+    '<ul class="lista-instrucciones">' +
+      '<li>🗑️ <strong>Canecas:</strong> arrastra cada residuo a su caneca. En el celular, toca el residuo y luego la caneca.</li>' +
+      '<li>❓ <strong>Quiz:</strong> responde preguntas sobre reciclaje.</li>' +
+      '<li>✅ <strong>Verdadero o falso:</strong> decide si cada afirmación es cierta.</li>' +
+    '</ul>' +
+    '<p>🏆 Cada acierto suma ' + PUNTOS_ACIERTO + ' puntos y cada error resta ' + PUNTOS_ERROR +
+    '. Mientras más rápido termines, más puntos extra ganas.</p>' +
+    '<p>⏱️ Tu tiempo empieza a contar cuando toques <strong>Comenzar</strong>.</p>' +
+    '<button id="boton-comenzar-juego" class="boton-juego">▶️ ¡Comenzar!</button>'
+  );
+
+  document.getElementById('boton-comenzar-juego').addEventListener('click', function () {
+    cuentaRegresiva(alTerminar);
+  });
+}
+
+// ----- Pitido corto (usa tus funciones de efectos.js) -----
+function pitido(frecuencia) {
+  if (!sonidoActivo) return;
+
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    tono(frecuencia, 0, 0.18, 'triangle', 0.25);
+  } catch (e) {
+    // si el navegador no permite audio, la cuenta sigue sin sonido
+  }
+}
+
+// ----- Cuenta regresiva: 3, 2, 1, ¡YA! -----
+function cuentaRegresiva(alTerminar) {
+  const pasos = ['3', '2', '1', '¡YA!'];
+  let paso = 0;
+
+  function mostrarPaso() {
+    const esUltimo = paso === pasos.length - 1;
+
+    abrirModal('<p class="cuenta-numero' + (esUltimo ? ' ya' : '') + '">' + pasos[paso] + '</p>');
+    pitido(esUltimo ? 880 : 440);
+
+    if (esUltimo) {
+      setTimeout(function () {
+        cerrarModal();
+        alTerminar();
+      }, 700);
+    } else {
+      paso++;
+      setTimeout(mostrarPaso, 1000);
+    }
+  }
+
+  mostrarPaso();
 }
 
 // ----- La tabla -----

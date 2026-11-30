@@ -949,3 +949,294 @@ main {
     display: none !important;
   }
 }
+
+/* ========== VERDADERO O FALSO: INICIO, RELOJ Y TARJETA ========== */
+
+/* --- Pantalla de inicio --- */
+.inicio-vf {
+  text-align: center;
+  padding: 20px 10px;
+}
+
+.inicio-vf h3 {
+  font-size: 2rem;
+  color: #a95f0a;
+  margin-bottom: 12px;
+}
+
+.inicio-vf p {
+  margin-bottom: 20px;
+}
+
+.inicio-vf .inicio-emoji {
+  font-size: 4rem;
+  margin-bottom: 5px;
+  animation: columpio 1.2s ease-in-out infinite;
+}
+
+#boton-comenzar-vf {
+  background: linear-gradient(135deg, #e08a1e, #d9780f);
+  animation: latido-boton 1.4s ease-in-out infinite;
+}
+
+/* --- Reloj --- */
+.reloj-vf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.reloj-vf .reloj-cara {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border: 5px solid #e08a1e;
+  border-radius: 50%;
+  background: var(--blanco);
+}
+
+.reloj-vf .manecilla {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 3px;
+  height: 22px;
+  background: var(--tierra);
+  border-radius: 3px;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(0deg);
+  transition: transform 0.2s cubic-bezier(0.4, 2, 0.6, 1);
+}
+
+.reloj-vf .reloj-centro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--tierra);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tiempo-vf {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #a95f0a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Últimos 30 segundos: el reloj se pone rojo y late */
+.reloj-vf.urgente .tiempo-vf {
+  color: #c0392b;
+  animation: latidoReloj 1s ease-in-out infinite;
+}
+
+.reloj-vf.urgente .reloj-cara {
+  border-color: #c0392b;
+}
+
+/* --- Tarjeta de la afirmación --- */
+.tarjeta-vf {
+  text-align: center;
+  background: linear-gradient(145deg, #ffffff, #fff0da);
+  border: 3px solid #e8a02e;
+  border-radius: 25px;
+  padding: 25px 20px;
+  margin-bottom: 25px;
+  box-shadow: 0 8px 20px rgba(224, 138, 30, 0.2);
+}
+
+.tarjeta-vf .pregunta {
+  margin-bottom: 0;
+  color: #111;
+}
+
+.tarjeta-icono {
+  display: block;
+  font-size: 3rem;
+  margin-bottom: 8px;
+  animation: flotar 2s ease-in-out infinite;
+}
+
+.tarjeta-vf.entrando {
+  animation: entrarTarjeta 0.5s ease;
+}
+
+.tarjeta-vf.acierto {
+  border-color: #3f9a4d;
+  animation: pulsoAcierto 0.6s ease;
+}
+
+.tarjeta-vf.error {
+  border-color: #d9777f;
+  animation: sacudir 0.5s ease;
+}
+
+/* --- Animaciones nuevas (con nombres propios para no chocar con las tuyas) --- */
+@keyframes entrarTarjeta {
+  from { opacity: 0; transform: translateX(60px) rotate(4deg); }
+  to   { opacity: 1; transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes pulsoAcierto {
+  0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(106, 156, 120, 0.8); }
+  50%  { transform: scale(1.04); }
+  100% { transform: scale(1);    box-shadow: 0 0 0 25px rgba(106, 156, 120, 0); }
+}
+
+@keyframes columpio {
+  0%, 100% { transform: rotate(-8deg); }
+  50%      { transform: rotate(8deg); }
+}
+
+@keyframes latidoReloj {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.15); }
+}
+
+/* --- Celular --- */
+@media (max-width: 600px) {
+  .tarjeta-vf .pregunta {
+    font-size: 1.3rem;
+  }
+}
+
+/* ========== BOTELLITA AYUDANTE ========== */
+.botellita {
+  position: fixed;
+  left: 12px;
+  bottom: 74px;
+  z-index: 550;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: calc(100vw - 90px);
+  pointer-events: none;
+}
+
+.botellita.entra {
+  animation: botellitaEntra 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.botellita-cuerpo {
+  flex: 0 0 auto;
+  width: 78px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+  animation: flotar 3s ease-in-out infinite;
+}
+
+.botellita-cuerpo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Los ojos parpadean de vez en cuando */
+.botellita .ojo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: parpadeo 4s infinite;
+}
+
+/* --- El globo con la pista --- */
+.botellita-globo {
+  position: relative;
+  min-width: 150px;
+  max-width: 240px;
+  padding: 10px 30px 12px 14px;
+  background: var(--blanco);
+  border: 2px solid var(--verde-medio);
+  border-radius: 16px 16px 16px 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  color: #111;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  pointer-events: auto;
+}
+
+.botellita-globo strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--verde-oscuro);
+}
+
+.botellita-cerrar {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: var(--verde-claro);
+  color: var(--verde-oscuro);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@keyframes botellitaEntra {
+  from { opacity: 0; transform: translateY(40px) scale(0.7); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes parpadeo {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96%           { transform: scaleY(0.1); }
+}
+
+/* --- Celular --- */
+@media (max-width: 600px) {
+  .botellita-cuerpo {
+    width: 60px;
+  }
+
+  .botellita-globo {
+    min-width: 120px;
+    font-size: 0.85rem;
+  }
+}
+
+/* ========== INSTRUCCIONES AL EMPEZAR ========== */
+.lista-instrucciones {
+  list-style: none;
+  text-align: left;
+  margin: 0 0 14px;
+  padding: 0;
+  font-size: 1.05rem;
+  color: #111;
+}
+
+.lista-instrucciones li {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: var(--verde-claro);
+  border-radius: 12px;
+  line-height: 1.35;
+}
+
+/* ========== CUENTA REGRESIVA ========== */
+.modal-caja .cuenta-numero {
+  margin: 0;
+  font-size: 6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--verde-oscuro);
+  animation: cuentaPop 0.9s ease;
+}
+
+.modal-caja .cuenta-numero.ya {
+  color: #e08a1e;
+  font-size: 4.5rem;
+}
+
+@keyframes cuentaPop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  40%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}

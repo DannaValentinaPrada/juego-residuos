@@ -263,6 +263,14 @@ function soltarEn(caneca, tarjeta) {
     mensaje.textContent = 'Ups, ' + tarjeta.dataset.nombre + ' no va en la ' + nombreCaneca + '. ¡Inténtalo de nuevo!';
     animar(caneca, 'incorrecta');
     mascota('triste', '¡Casi! Inténtalo otra vez'); sonido('error');
+    
+    // Cada 2 errores, la botellita da una pista corta
+    if (errores % ERRORES_PARA_PISTA === 0) {
+      setTimeout(function () {
+        botellitaPista(PISTAS_POR_CANECA[tarjeta.dataset.tipo]);
+      }, 700);
+    }
+   
   }
 
   residuoSeleccionado = null;
@@ -318,6 +326,7 @@ function reiniciarJuego() {
   textoAciertos.textContent = 0;
   textoErrores.textContent = 0;
   mensaje.textContent = '¡Empieza a jugar!';
+  ocultarBotellita();
 
   document.querySelectorAll('.contenido').forEach(function (contenido) {
     contenido.innerHTML = '';
@@ -604,26 +613,98 @@ const afirmaciones = [
 ];
 
 // 2. Guardamos los elementos de la página
-const vfJuego             = document.getElementById('vf-juego');
-const vfFinal             = document.getElementById('vf-final');
-const textoAfirmacion     = document.getElementById('afirmacion-vf');
-const contadorVF          = document.getElementById('contador-vf');
-const barraVF             = document.getElementById('barra-vf');
-const botonVerdadero      = document.getElementById('boton-verdadero');
-const botonFalso          = document.getElementById('boton-falso');
-const explicacionVF       = document.getElementById('explicacion-vf');
-const botonSiguienteVF    = document.getElementById('siguiente-vf');
-const tituloVF            = document.getElementById('titulo-vf');
-const puntajeVF           = document.getElementById('puntaje-vf');
-const botonReiniciarVF    = document.getElementById('reiniciar-vf');
+const seccionVF         = document.getElementById('vf');
+const vfInicio          = document.getElementById('vf-inicio');
+const vfJuego           = document.getElementById('vf-juego');
+const vfFinal           = document.getElementById('vf-final');
+const botonComenzarVF   = document.getElementById('boton-comenzar-vf');
+const tarjetaVF         = document.getElementById('tarjeta-vf');
+const iconoTarjetaVF    = document.getElementById('icono-tarjeta-vf');
+const textoAfirmacion   = document.getElementById('afirmacion-vf');
+const contadorVF        = document.getElementById('contador-vf');
+const barraVF           = document.getElementById('barra-vf');
+const botonVerdadero    = document.getElementById('boton-verdadero');
+const botonFalso        = document.getElementById('boton-falso');
+const explicacionVF     = document.getElementById('explicacion-vf');
+const botonSiguienteVF  = document.getElementById('siguiente-vf');
+const tituloVF          = document.getElementById('titulo-vf');
+const puntajeVF         = document.getElementById('puntaje-vf');
+const botonReiniciarVF  = document.getElementById('reiniciar-vf');
+const textoAciertosVF   = document.getElementById('aciertos-vf');
+const textoRachaVF      = document.getElementById('racha-vf');
+const relojVF           = document.getElementById('reloj-vf');
+const textoRelojVF      = document.getElementById('tiempo-vf');
+const manecillaVF       = document.getElementById('manecilla-vf');
 
 // 3. Variables que cambian durante el juego
+const TIEMPO_VF = 300;               // 5 minutos expresados en segundos
 let listaAfirmaciones = mezclar(afirmaciones);
 let indiceVF = 0;
 let aciertosVF = 0;
+let erroresVF = 0;
+let rachaVF = 0;
+let mejorRachaVF = 0;
 let respondidaVF = false;
+let tiempoRestanteVF = TIEMPO_VF;
+let cronometroVF = null;             // aquí guardamos el cronómetro que cuenta cada segundo
+let ticAlternoVF = false;            // para alternar entre "tic" y "tac"
 
-// 4. Mostrar la afirmación actual
+
+// Convertir segundos a formato 5:00
+function formatearRelojVF(segundos) {
+  const minutos = Math.floor(segundos / 60);
+  const resto = segundos % 60;
+  return minutos + ':' + (resto < 10 ? '0' : '') + resto;
+}
+
+// 4. Actualizar el reloj (números, manecilla y color)
+function actualizarRelojVF() {
+    textoRelojVF.textContent = formatearRelojVF(tiempoRestanteVF);
+
+  const segundosPasados = TIEMPO_VF - tiempoRestanteVF;
+  manecillaVF.style.transform = 'translateX(-50%) rotate(' + (segundosPasados * 6) + 'deg)';
+
+  relojVF.classList.toggle('urgente', tiempoRestanteVF <= 30);
+}
+
+// 5. El sonido "tic" y "tac" (usa tus funciones de efectos.js)
+function sonarTicTacVF() {
+  if (!sonidoActivo) return;
+
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    tono(ticAlternoVF ? 800 : 1100, 0, 0.07, 'square', 0.12);
+    ticAlternoVF = !ticAlternoVF;
+  } catch (e) {
+    // si el navegador no permite audio, el juego sigue sin sonido
+  }
+}
+
+// 6. Lo que pasa cada segundo
+function ticVF() {
+  // Pausa si la persona está en otra sección
+  if (!seccionVF.classList.contains('visible')) return;
+
+  // Pausa si hay una ventana abierta (por ejemplo, el Top 10)
+  const ventana = document.querySelector('.modal-fondo');
+  if (ventana && !ventana.classList.contains('oculto')) return;
+
+  tiempoRestanteVF--;
+  actualizarRelojVF();
+
+  if (tiempoRestanteVF <= 0) {
+    mostrarResultadoVF(true);
+    return;
+  }
+
+  sonarTicTacVF();
+}
+
+// 7. Mostrar la afirmación actual
 function mostrarAfirmacion() {
   const actual = listaAfirmaciones[indiceVF];
   respondidaVF = false;
@@ -635,15 +716,19 @@ function mostrarAfirmacion() {
   explicacionVF.textContent = '';
   explicacionVF.className = 'explicacion';
   botonSiguienteVF.classList.add('oculto');
+  iconoTarjetaVF.textContent = '🤔';
 
-  // Dejamos los dos botones listos para jugar otra vez
+  // La tarjeta entra deslizándose (reanimar viene de efectos.js)
+  tarjetaVF.classList.remove('acierto', 'error');
+  reanimar(tarjetaVF, 'entrando');
+
   [botonVerdadero, botonFalso].forEach(function (boton) {
     boton.disabled = false;
     boton.classList.remove('correcta', 'incorrecta');
   });
 }
 
-// 5. Qué pasa cuando eligen Verdadero o Falso
+// 8. Qué pasa cuando eligen Verdadero o Falso
 function responderVF(eleccion, botonElegido) {
   if (respondidaVF) return;
   respondidaVF = true;
@@ -658,17 +743,40 @@ function responderVF(eleccion, botonElegido) {
   const botonCorrecto = actual.respuesta ? botonVerdadero : botonFalso;
   botonCorrecto.classList.add('correcta');
 
+  tarjetaVF.classList.remove('entrando');
+
   if (eleccion === actual.respuesta) {
     aciertosVF++;
+    rachaVF++;
+    if (rachaVF > mejorRachaVF) mejorRachaVF = rachaVF;
+
+    iconoTarjetaVF.textContent = '🎉';
+    reanimar(tarjetaVF, 'acierto');
     explicacionVF.textContent = '✅ ¡Correcto! ' + actual.explicacion;
     explicacionVF.classList.add('bien');
     sonido('acierto');
+    confeti(tarjetaVF);
+
+    if (rachaVF >= 3) {
+      mascota('feliz', '¡Racha de ' + rachaVF + '! 🔥');
+    } else {
+      mascota('feliz', '¡Muy bien!');
+    }
   } else {
+    erroresVF++;
+    rachaVF = 0;
+
+    iconoTarjetaVF.textContent = '😅';
+    reanimar(tarjetaVF, 'error');
     botonElegido.classList.add('incorrecta');
     explicacionVF.textContent = '❌ Casi. ' + actual.explicacion;
     explicacionVF.classList.add('mal');
     sonido('error');
+    mascota('triste', '¡Casi! La próxima sí');
   }
+
+  textoAciertosVF.textContent = aciertosVF;
+  textoRachaVF.textContent = rachaVF;
 
   if (indiceVF === listaAfirmaciones.length - 1) {
     botonSiguienteVF.textContent = 'Ver resultado 🏆';
@@ -678,50 +786,86 @@ function responderVF(eleccion, botonElegido) {
   botonSiguienteVF.classList.remove('oculto');
 }
 
-// 6. Pasar a la siguiente afirmación (o al resultado)
+// 9. Pasar a la siguiente afirmación (o al resultado)
 function siguienteAfirmacion() {
   indiceVF++;
 
   if (indiceVF < listaAfirmaciones.length) {
     mostrarAfirmacion();
   } else {
-    mostrarResultadoVF();
+    mostrarResultadoVF(false);
   }
 }
 
-// 7. Mostrar la pantalla final
-function mostrarResultadoVF() {
+// 10. Mostrar la pantalla final
+function mostrarResultadoVF(tiempoAgotado) {
+  clearInterval(cronometroVF);
   barraVF.style.width = '100%';
   vfJuego.classList.add('oculto');
   vfFinal.classList.remove('oculto');
 
   const porcentaje = aciertosVF / listaAfirmaciones.length * 100;
 
-    if (porcentaje >= 80) {
-    tituloVF.textContent = '🌟 ¡Eres un experto ecológico!';
-  } else if (porcentaje >= 50) {
-    tituloVF.textContent = '🌱 ¡Muy bien! Ya casi lo dominas';
+  if (tiempoAgotado) {
+    tituloVF.textContent = '⏰ ¡Se acabó el tiempo!';
+    sonido('error');
   } else {
-    tituloVF.textContent = '📚 ¡Sigue practicando!';
+    if (porcentaje >= 80) {
+      tituloVF.textContent = '🌟 ¡Eres un experto ecológico!';
+    } else if (porcentaje >= 50) {
+      tituloVF.textContent = '🌱 ¡Muy bien! Ya casi lo dominas';
+    } else {
+      tituloVF.textContent = '📚 ¡Sigue practicando!';
+    }
+    sonido('final');
   }
 
-  sonido('final');
+  puntajeVF.textContent =
+    'Acertaste ' + aciertosVF + ' de ' + listaAfirmaciones.length +
+    ' · Mejor racha: ' + mejorRachaVF + ' 🔥' +
+        ' · Tiempo: ' + formatearRelojVF(TIEMPO_VF - tiempoRestanteVF);
 
-  puntajeVF.textContent = 'Acertaste ' + aciertosVF + ' de ' + listaAfirmaciones.length;
-  actividadTerminada('vf', aciertosVF, listaAfirmaciones.length - aciertosVF, listaAfirmaciones.length);
+  actividadTerminada('vf', aciertosVF, erroresVF, listaAfirmaciones.length);
 }
 
-// 8. Reiniciar el juego
-function reiniciarVF() {
+// 11. Empezar el reto
+function comenzarVF() {
+  // Dejamos todo en cero
   listaAfirmaciones = mezclar(afirmaciones);
   indiceVF = 0;
   aciertosVF = 0;
+  erroresVF = 0;
+  rachaVF = 0;
+  mejorRachaVF = 0;
+  tiempoRestanteVF = TIEMPO_VF;
+  textoAciertosVF.textContent = 0;
+  textoRachaVF.textContent = 0;
+  actualizarRelojVF();
+
+  vfInicio.classList.add('oculto');
   vfFinal.classList.add('oculto');
   vfJuego.classList.remove('oculto');
   mostrarAfirmacion();
+
+  // La función ticVF se ejecuta cada 1000 ms (1 segundo)
+  clearInterval(cronometroVF);
+  cronometroVF = setInterval(ticVF, 1000);
 }
 
-// 9. Conectar los botones
+// 12. Volver a la pantalla de inicio (también la usa puntajes.js al empezar una nueva partida)
+function reiniciarVF() {
+  clearInterval(cronometroVF);
+  tiempoRestanteVF = TIEMPO_VF;
+  actualizarRelojVF();
+
+  vfFinal.classList.add('oculto');
+  vfJuego.classList.add('oculto');
+  vfInicio.classList.remove('oculto');
+}
+
+// 13. Conectar los botones
+botonComenzarVF.addEventListener('click', comenzarVF);
+
 botonVerdadero.addEventListener('click', function () {
   responderVF(true, botonVerdadero);
 });
@@ -733,7 +877,7 @@ botonFalso.addEventListener('click', function () {
 botonSiguienteVF.addEventListener('click', siguienteAfirmacion);
 botonReiniciarVF.addEventListener('click', reiniciarVF);
 
-// 10. Arrancar al abrir la página
-mostrarAfirmacion();
+// 14. Dejar el reloj listo al abrir la página
+actualizarRelojVF();
 
 CUANTOS_POR_CANECA = 1;
