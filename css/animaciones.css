@@ -1810,3 +1810,344 @@ main {
     display: none;
   }
 }
+
+/* ========== CANECAS: ESCENARIO DE JUEGO ========== */
+
+/* --- El escenario: cielo, sol y nubes --- */
+#canecas {
+  position: relative;
+  overflow: hidden;
+  border-top: none;
+  text-align: center;
+  background:
+    radial-gradient(circle at 90% 12%, #fff3a8 0 30px, rgba(255, 243, 168, 0.5) 31px 58px, transparent 59px),
+    linear-gradient(180deg, #a9dcff 0%, #dff3ff 50%, #d9f2c9 100%);
+}
+
+/* Todo el contenido queda por encima de las nubes */
+#canecas > * {
+  position: relative;
+  z-index: 1;
+}
+
+#canecas::before,
+#canecas::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  border-radius: 50px;
+  background: #ffffff;
+  pointer-events: none;
+}
+
+#canecas::before {
+  top: 22px;
+  left: -220px;
+  width: 120px;
+  height: 36px;
+  opacity: 0.9;
+  box-shadow: 44px -18px 0 8px #fff, 86px -4px 0 -2px #fff;
+  animation: nubeViaja 46s linear infinite;
+}
+
+#canecas::after {
+  top: 120px;
+  left: -220px;
+  width: 86px;
+  height: 26px;
+  opacity: 0.75;
+  box-shadow: 32px -13px 0 6px #fff, 62px -3px 0 -2px #fff;
+  animation: nubeViaja 70s linear infinite;
+  animation-delay: -28s;
+}
+
+@keyframes nubeViaja {
+  from { transform: translateX(0); }
+  to   { transform: translateX(1500px); }
+}
+
+/* --- Título como letrero --- */
+#canecas h2 {
+  display: inline-block;
+  margin: 0 auto 16px;
+  padding: 8px 28px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffd84d, #ff9f43);
+  color: #4a2c00;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 6px 0 #d9780f, 0 12px 16px rgba(0, 0, 0, 0.2);
+  transform: rotate(-1.2deg);
+}
+
+/* --- Instrucción como globo de diálogo --- */
+#canecas .instruccion {
+  display: block;
+  max-width: 660px;
+  margin: 0 auto 18px;
+  padding: 10px 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 12px rgba(40, 90, 120, 0.15);
+  color: #2a4636;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* --- Tablero de puntaje --- */
+#canecas .marcador span {
+  border: 3px solid #ffffff;
+  font-size: 1.3rem;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+}
+
+#canecas .marcador span:nth-child(1) { background: linear-gradient(135deg, #c4f5b4, #7fd36a); color: #14501f; }
+#canecas .marcador span:nth-child(2) { background: linear-gradient(135deg, #ffd0cc, #ff8f86); color: #7a1a14; }
+
+/* --- Mensaje del juego --- */
+#canecas .mensaje {
+  max-width: 780px;
+  margin: 0 auto 22px;
+  border: 3px solid #4fa36b;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 5px 0 #4fa36b;
+  color: #1f5a35;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+/* --- Cinta transportadora --- */
+.carrusel-caja {
+  margin-bottom: 30px;
+}
+
+.zona-residuos {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  padding: 14px 16px 24px;
+}
+
+.carrusel-caja::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 28px;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0 14px, transparent 14px 28px),
+    linear-gradient(180deg, #5f6a63, #343b37);
+  background-size: 28px 100%, 100% 100%;
+  box-shadow: 0 6px 0 #232825, 0 12px 14px rgba(0, 0, 0, 0.25);
+  animation: bandaCorre 1s linear infinite;
+}
+
+/* Los rodillos de las puntas */
+.carrusel-caja::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: 0;
+  z-index: 2;
+  height: 28px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20px 50%, #9aa59d 0 8px, #3a413d 9px 14px, transparent 15px),
+    radial-gradient(circle at calc(100% - 20px) 50%, #9aa59d 0 8px, #3a413d 9px 14px, transparent 15px);
+}
+
+@keyframes bandaCorre {
+  to { background-position: 28px 0, 0 0; }
+}
+
+/* --- Tarjetas de residuos con relieve de botón --- */
+.zona-residuos .residuo {
+  border-width: 3px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+}
+
+.zona-residuos .residuo:hover {
+  transform: translateY(-8px) rotate(-2deg);
+  box-shadow: 0 13px 0 rgba(0, 0, 0, 0.1);
+}
+
+.zona-residuos .residuo.seleccionado {
+  box-shadow: 0 0 0 4px rgba(63, 107, 79, 0.45), 0 5px 0 rgba(0, 0, 0, 0.14);
+}
+
+/* --- Suelo: las canecas están paradas sobre pasto --- */
+.canecas {
+  padding: 12px 0 26px;
+  margin-bottom: 14px;
+  border-radius: 0 0 20px 20px;
+  background: linear-gradient(
+    180deg,
+    transparent calc(100% - 26px),
+    #a4e68f calc(100% - 26px),
+    #a4e68f calc(100% - 21px),
+    #62b254 calc(100% - 21px)
+  );
+  filter: drop-shadow(0 8px 5px rgba(0, 40, 20, 0.28));
+}
+
+/* --- Botón de jugar de nuevo estilo videojuego --- */
+#reiniciar {
+  margin-top: 8px;
+  padding: 14px 36px;
+  background: linear-gradient(135deg, #ff9f43, #ff6b3d);
+  box-shadow: 0 6px 0 #a8431d, 0 12px 16px rgba(0, 0, 0, 0.2);
+  font-size: 1.25rem;
+}
+
+#reiniciar:hover {
+  filter: brightness(1.08);
+  transform: translateY(-3px);
+}
+
+#reiniciar:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #a8431d;
+}
+
+/* --- Celular --- */
+@media (max-width: 600px) {
+  #canecas h2 {
+    padding: 6px 16px;
+    font-size: 1.4rem;
+  }
+
+  #canecas .instruccion {
+    font-size: 0.95rem;
+  }
+
+  #canecas .marcador span {
+    padding: 4px 14px;
+    font-size: 1.1rem;
+  }
+
+  .canecas {
+    padding-bottom: 26px !important;
+  }
+}
+
+/* ========== PUNTOS FLOTANTES Y MARCADOR ========== */
+.punto-flotante {
+  position: fixed;
+  z-index: 999;
+  transform: translateX(-50%);
+  color: #ffffff;
+  font-size: 1.9rem;
+  font-weight: 800;
+  text-shadow: 0 3px 0 #1f7a36, 0 0 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  animation: puntoSube 1.1s ease-out forwards;
+}
+
+.punto-flotante.malo {
+  text-shadow: 0 3px 0 #a62c25, 0 0 12px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes puntoSube {
+  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.5); }
+  20%  { opacity: 1; transform: translate(-50%, -10px) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -80px) scale(1); }
+}
+
+#aciertos.sube,
+#errores.sube {
+  display: inline-block;
+  animation: pop 0.5s ease;
+}
+
+#canecas h2 {
+  transform: none;
+}
+
+/* ========== ETIQUETAS DEL PENDÓN COMO BOTONES ========== */
+.pendon-datos .dato {
+  font-family: inherit;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: filter 0.2s, box-shadow 0.2s;
+}
+
+.pendon-datos .dato:hover {
+  animation-play-state: paused;
+  filter: brightness(1.06);
+  box-shadow: 0 7px 14px rgba(0, 0, 0, 0.2);
+}
+
+.pendon-datos .dato:focus-visible {
+  outline: 3px solid #2f5d40;
+  outline-offset: 3px;
+}
+
+/* ========== SEÑALAR UN BOTÓN ========== */
+.boton-menu,
+.bj-top {
+  position: relative;
+}
+
+/* Aro de luz que se repite 3 veces */
+.boton-menu.senalado {
+  animation: anilloSenal 1s ease-out var(--retraso, 0s) 3;
+}
+
+.bj-top.senalado {
+  animation: anilloSenal 1s ease-out 0s 4;
+}
+
+/* El dedito que apunta a cada botón del menú */
+.boton-menu.senalado::before {
+  content: '👇';
+  position: absolute;
+  top: -42px;
+  left: 50%;
+  font-size: 1.8rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: dedoBaja 0.6s ease-in-out var(--retraso, 0s) 6;
+}
+
+/* El globo que explica dónde está el Top 10 */
+.bj-top.senalado::after {
+  content: '👆 ¡Aquí está el Top 10!';
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  padding: 6px 14px;
+  border: 2px solid #ffb84d;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  color: #4a2c00;
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: globoBaja 0.6s ease-in-out 0s 6;
+}
+
+@keyframes anilloSenal {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.95); }
+  100% { box-shadow: 0 0 0 20px rgba(255, 193, 7, 0); }
+}
+
+@keyframes dedoBaja {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, 10px); }
+}
+
+@keyframes globoBaja {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(6px); }
+}
+
+/* Al llegar a Verdadero o Falso, que la barra de arriba no tape el título */
+#vf {
+  scroll-margin-top: 90px;
+}

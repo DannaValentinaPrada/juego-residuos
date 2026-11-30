@@ -452,3 +452,40 @@ document.getElementById('cambiar-jugador').addEventListener('click', function ()
 // ----- Al abrir la página: pedimos el nombre y arrancamos -----
 textoJugador.textContent = nombreJugador;
 pedirNombre(iniciarPartida);
+
+// ===== Etiquetas del pendón: cada una lleva a su lugar =====
+
+// Resalta un elemento unos segundos (la animación vive en el CSS)
+function senalar(elemento, ms) {
+  reanimar(elemento, 'senalado');
+  clearTimeout(elemento._tSenal);
+  elemento._tSenal = setTimeout(function () {
+    elemento.classList.remove('senalado');
+  }, ms || 4200);
+}
+
+// 🎯 3 retos: baja al menú y señala los tres botones
+document.getElementById('ir-retos').addEventListener('click', function () {
+  sonido('clic');
+  document.querySelector('.menu').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  document.querySelectorAll('.boton-menu').forEach(function (boton, i) {
+    boton.style.setProperty('--retraso', (i * 0.3) + 's');
+    senalar(boton);
+  });
+});
+
+// ⏱️ Contra el reloj: va directo a Verdadero o Falso
+document.getElementById('ir-reloj').addEventListener('click', function () {
+  sonido('clic');
+  document.querySelector('.boton-menu[data-seccion="vf"]').click();
+  setTimeout(function () {
+    document.getElementById('vf').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 80);
+});
+
+// 🏆 Top 10: señala el botón de la barra de arriba
+document.getElementById('ir-top').addEventListener('click', function () {
+  sonido('clic');
+  senalar(document.querySelector('.bj-top'));
+});

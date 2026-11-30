@@ -236,3 +236,15 @@ function ocultarBotellita() {
 }
 
 botellita.querySelector('.botellita-cerrar').addEventListener('click', ocultarBotellita);
+
+// Texto que sube y se desvanece (por ejemplo "+1 ⭐")
+function puntoFlotante(origen, texto, malo) {
+  const caja = origen.getBoundingClientRect();
+  const p = document.createElement('span');
+  p.className = 'punto-flotante' + (malo ? ' malo' : '');
+  p.textContent = texto;
+  p.style.left = (caja.left + caja.width / 2) + 'px';
+  p.style.top = (caja.top + 20) + 'px';
+  document.body.appendChild(p);
+  setTimeout(function () { p.remove(); }, 1100);
+}
