@@ -248,3 +248,52 @@ function puntoFlotante(origen, texto, malo) {
   document.body.appendChild(p);
   setTimeout(function () { p.remove(); }, 1100);
 }
+
+// ================== AVANCE AUTOMÁTICO DESPUÉS DE RESPONDER ==================
+const SEGUNDOS_AVANCE = 5;
+
+// Crea la barrita que se vacía y la pone justo después del elemento que le indiques
+function crearBarraAvance(referencia) {
+  const caja = document.createElement('div');
+  caja.className = 'avance oculto';
+  caja.innerHTML = '<div class="avance-pista"><span></span></div><small></small>';
+  referencia.after(caja);
+  return caja;
+}
+
+function hayVentanaAbierta() {
+  const ventana = document.querySelector('.modal-fondo');
+  return !!ventana && !ventana.classList.contains('oculto');
+}
+
+// Cuenta regresiva y luego llama a alTerminar. Se pausa si la persona está en otra sección
+// o hay una ventana abierta. Devuelve el reloj para poder cancelarlo con clearInterval.
+function avanceAutomatico(seccion, caja, alTerminar) {
+  const total = SEGUNDOS_AVANCE * 1000;
+  const relleno = caja.querySelector('span');
+  const texto = caja.querySelector('small');
+  let restante = total;
+  let ultimo = Date.now();
+
+  relleno.style.width = '100%';
+  texto.textContent = 'Siguiente en ' + SEGUNDOS_AVANCE + ' s…';
+  caja.classList.remove('oculto');
+
+  const reloj = setInterval(function () {
+    const ahora = Date.now();
+    const pausado = !seccion.classList.contains('visible') || hayVentanaAbierta();
+    if (!pausado) restante -= (ahora - ultimo);
+    ultimo = ahora;
+
+    relleno.style.width = Math.max(0, restante / total * 100) + '%';
+    texto.textContent = 'Siguiente en ' + Math.max(1, Math.ceil(restante / 1000)) + ' s…';
+
+    if (restante <= 0) {
+      clearInterval(reloj);
+      caja.classList.add('oculto');
+      alTerminar();
+    }
+  }, 100);
+
+  return reloj;
+}

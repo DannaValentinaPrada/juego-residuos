@@ -2151,3 +2151,33 @@ main {
 #vf {
   scroll-margin-top: 90px;
 }
+
+/* ========== BARRA DE AVANCE AUTOMÁTICO ========== */
+.avance {
+  margin: 0 0 18px;
+  text-align: center;
+}
+
+.avance-pista {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.avance-pista span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ffd84d, #ff9f43);
+  transition: width 0.1s linear;
+}
+
+.avance small {
+  display: block;
+  margin-top: 6px;
+  color: #6b5a3a;
+  font-size: 0.95rem;
+  font-weight: 800;
+}

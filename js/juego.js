@@ -486,11 +486,16 @@ let listaPreguntas = mezclar(preguntas).slice(0, 10);
 let indiceActual = 0;
 let puntajeQuiz = 0;
 let respondida = false;
+const seccionQuiz = document.getElementById('quiz');
+const avanceQuiz = crearBarraAvance(explicacionQuiz);
+let relojAvanceQuiz = null;
 
 // 4. Mostrar la pregunta actual
 function mostrarPregunta() {
   const actual = listaPreguntas[indiceActual];
   respondida = false;
+  clearInterval(relojAvanceQuiz);
+  avanceQuiz.classList.add('oculto');
 
   textoPregunta.textContent = actual.pregunta;
   contadorQuiz.textContent = 'Pregunta ' + (indiceActual + 1) + ' de ' + listaPreguntas.length;
@@ -536,18 +541,14 @@ function responder(indice, boton) {
     sonido('acierto');
   } else {
     boton.classList.add('incorrecta');
-    explicacionQuiz.textContent = '❌ Casi. ' + actual.explicacion;
+    explicacionQuiz.textContent =
+      '❌ Casi. La respuesta correcta es: «' + actual.opciones[actual.correcta] + '». ' + actual.explicacion;
     explicacionQuiz.classList.add('mal');
     sonido('error');
   }
 
-  // Cambiamos el texto del botón si es la última pregunta
-  if (indiceActual === listaPreguntas.length - 1) {
-    botonSiguiente.textContent = 'Ver resultado 🏆';
-  } else {
-    botonSiguiente.textContent = 'Siguiente ➡️';
-  }
-  botonSiguiente.classList.remove('oculto');
+  // Sin botón: la siguiente pregunta (o el resultado) llega sola
+  relojAvanceQuiz = avanceAutomatico(seccionQuiz, avanceQuiz, siguientePregunta);
 }
 
 // 6. Pasar a la siguiente pregunta (o al resultado)
@@ -768,6 +769,8 @@ let respondidaVF = false;
 let tiempoRestanteVF = TIEMPO_VF;
 let cronometroVF = null;             // aquí guardamos el cronómetro que cuenta cada segundo
 let ticAlternoVF = false;            // para alternar entre "tic" y "tac"
+const avanceVF = crearBarraAvance(explicacionVF);
+let relojAvanceVF = null;
 
 
 // Convertir segundos a formato 5:00
@@ -828,6 +831,8 @@ function ticVF() {
 function mostrarAfirmacion() {
   const actual = listaAfirmaciones[indiceVF];
   respondidaVF = false;
+  clearInterval(relojAvanceVF);
+  avanceVF.classList.add('oculto');
 
   textoAfirmacion.textContent = actual.texto;
   contadorVF.textContent = 'Afirmación ' + (indiceVF + 1) + ' de ' + listaAfirmaciones.length;
@@ -889,7 +894,8 @@ function responderVF(eleccion, botonElegido) {
     iconoTarjetaVF.textContent = '😅';
     reanimar(tarjetaVF, 'error');
     botonElegido.classList.add('incorrecta');
-    explicacionVF.textContent = '❌ Casi. ' + actual.explicacion;
+    explicacionVF.textContent =
+      '❌ Casi. La respuesta correcta es: ' + (actual.respuesta ? 'VERDADERO' : 'FALSO') + '. ' + actual.explicacion;
     explicacionVF.classList.add('mal');
     sonido('error');
     mascota('triste', '¡Casi! La próxima sí');
@@ -899,11 +905,13 @@ function responderVF(eleccion, botonElegido) {
   textoRachaVF.textContent = rachaVF;
 
   if (indiceVF === listaAfirmaciones.length - 1) {
-    botonSiguienteVF.textContent = 'Ver resultado 🏆';
+    // Última afirmación: la persona decide cuándo terminar
+    botonSiguienteVF.textContent = 'Terminar 🏁';
+    botonSiguienteVF.classList.remove('oculto');
   } else {
-    botonSiguienteVF.textContent = 'Siguiente ➡️';
+    // Las demás pasan solas
+    relojAvanceVF = avanceAutomatico(seccionVF, avanceVF, siguienteAfirmacion);
   }
-  botonSiguienteVF.classList.remove('oculto');
 }
 
 // 9. Pasar a la siguiente afirmación (o al resultado)
@@ -920,6 +928,8 @@ function siguienteAfirmacion() {
 // 10. Mostrar la pantalla final
 function mostrarResultadoVF(tiempoAgotado) {
   clearInterval(cronometroVF);
+  clearInterval(relojAvanceVF);
+  avanceVF.classList.add('oculto');
   barraVF.style.width = '100%';
   vfJuego.classList.add('oculto');
   vfFinal.classList.remove('oculto');
@@ -975,6 +985,8 @@ function comenzarVF() {
 // 12. Volver a la pantalla de inicio (también la usa puntajes.js al empezar una nueva partida)
 function reiniciarVF() {
   clearInterval(cronometroVF);
+  clearInterval(relojAvanceVF);
+  avanceVF.classList.add('oculto');
   tiempoRestanteVF = TIEMPO_VF;
   actualizarRelojVF();
 
