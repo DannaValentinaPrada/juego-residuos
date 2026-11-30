@@ -11,10 +11,35 @@
 </head>
 <body>
 
-  <header class="encabezado">
-    <h1>♻️ ECO JUEGO</h1>
-    <p>¡Aprende a separar los residuos y cuida el planeta mientras juegas y te diviertes!</p>
+    <header class="encabezado">
+    <!-- Carrusel de tips -->
+    <div class="tips" id="tips" aria-label="Tips para cuidar el planeta">
+      <button class="tips-flecha tips-izq" id="tips-anterior" aria-label="Tip anterior">◀</button>
+      <div class="tips-ventana">
+        <div class="tips-pista" id="tips-pista"></div>
+      </div>
+      <button class="tips-flecha tips-der" id="tips-siguiente" aria-label="Siguiente tip">▶</button>
+      <div class="tips-puntos" id="tips-puntos"></div>
+    </div>
   </header>
+
+  <!-- Pendón de Eco Juego -->
+  <section class="pendon">
+    <div class="pendon-caja">
+      <h1 class="pendon-cinta"><span class="pendon-icono">♻️</span> ECO JUEGO</h1>
+    </div>
+
+    <p class="pendon-lema">¡Separa, aprende y cuida el planeta mientras juegas!</p>
+    <p class="pendon-explica">
+      Completa 3 retos contra el reloj, suma puntos y llega al Top 10 de los mejores ecologistas.
+    </p>
+
+    <div class="pendon-datos">
+      <span class="dato d1">🎯 3 retos</span>
+      <span class="dato d2">⏱️ Contra el reloj</span>
+      <span class="dato d3">🏆 Top 10</span>
+    </div>
+  </section>
 
   <nav class="menu">
     <button class="boton-menu activo" data-seccion="canecas">🗑️ Canecas</button>
@@ -169,6 +194,7 @@
   </footer>
 
   <script src="js/efectos.js"></script>
+  <script src="js/tips.js"></script>
   <script src="js/juego.js"></script>
   <script src="js/puntajes.js"></script>
   <script type="module" src="js/firebase.js"></script>

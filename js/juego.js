@@ -93,79 +93,7 @@ function mezclar(lista) {
 function crearResiduos() {
   zonaResiduos.innerHTML = '';
 
-  // ===== Carrusel automático hacia la derecha =====
-const VELOCIDAD_CARRUSEL = 0.8;   // sube el número para que vaya más rápido
-const ESPACIO_ENTRE_TARJETAS = 12; // igual al "gap" del CSS
-const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let sobreZona = false;
-let arrastrandoResiduo = false;
-let posicionCarrusel = 0;
-
-zonaResiduos.addEventListener('mouseenter', function () { sobreZona = true; });
-zonaResiduos.addEventListener('mouseleave', function () { sobreZona = false; });
-zonaResiduos.addEventListener('touchstart', function () { sobreZona = true; }, { passive: true });
-zonaResiduos.addEventListener('touchend', function () { sobreZona = false; });
-zonaResiduos.addEventListener('dragstart', function () { arrastrandoResiduo = true; });
-zonaResiduos.addEventListener('dragend', function () { arrastrandoResiduo = false; });
-
-function moverCarrusel() {
-  const hayEspacioParaMover = zonaResiduos.scrollWidth > zonaResiduos.clientWidth + 5;
-  const pausado = sobreZona || arrastrandoResiduo || residuoSeleccionado || Date.now() < pausaHasta;
-
-  if (!sinMovimiento && !pausado && hayEspacioParaMover) {
-    // Si algo movió el carrusel (por ejemplo, se quitó una tarjeta), nos sincronizamos
-    if (Math.abs(posicionCarrusel - zonaResiduos.scrollLeft) > 2) {
-      posicionCarrusel = zonaResiduos.scrollLeft;
-    }
-
-    posicionCarrusel -= VELOCIDAD_CARRUSEL;
-
-    // Si llegamos al inicio, la última tarjeta pasa al principio
-    if (posicionCarrusel <= 0) {
-      const ultima = zonaResiduos.lastElementChild;
-      const ancho = ultima.offsetWidth + ESPACIO_ENTRE_TARJETAS;
-      zonaResiduos.insertBefore(ultima, zonaResiduos.firstElementChild);
-      posicionCarrusel += ancho;
-    }
-
-    zonaResiduos.scrollLeft = posicionCarrusel;
-  }
-
-  requestAnimationFrame(moverCarrusel);
-}
-
-requestAnimationFrame(moverCarrusel);
-
-// ===== Flechas del carrusel =====
-let pausaHasta = 0;
-
-// Envolvemos la zona de residuos para poner las flechas a los lados
-const cajaCarrusel = document.createElement('div');
-cajaCarrusel.className = 'carrusel-caja';
-zonaResiduos.parentNode.insertBefore(cajaCarrusel, zonaResiduos);
-cajaCarrusel.appendChild(zonaResiduos);
-
-function crearFlecha(texto, clase, direccion, etiqueta) {
-  const flecha = document.createElement('button');
-  flecha.className = 'flecha ' + clase;
-  flecha.textContent = texto;
-  flecha.setAttribute('aria-label', etiqueta);
-
-  // Mientras el mouse está sobre la flecha, el carrusel se queda quieto
-  flecha.addEventListener('mouseenter', function () { sobreZona = true; });
-  flecha.addEventListener('mouseleave', function () { sobreZona = false; });
-
-  flecha.addEventListener('click', function () {
-    pausaHasta = Date.now() + 3000; // pausa 3 segundos después del clic
-    zonaResiduos.scrollBy({ left: direccion * 330, behavior: 'smooth' });
-  });
-
-  cajaCarrusel.appendChild(flecha);
-}
-
-crearFlecha('◀', 'izq', -1, 'Ver residuos anteriores');
-crearFlecha('▶', 'der', 1, 'Ver más residuos');
 
   mezclar(residuos).forEach(function (residuo, indice) {
     const tarjeta = document.createElement('div');
@@ -335,6 +263,79 @@ function reiniciarJuego() {
   actualizarContadores();
 
   crearResiduos();
+    // ===== Carrusel automático hacia la derecha =====
+const VELOCIDAD_CARRUSEL = 0.8;   // sube el número para que vaya más rápido
+const ESPACIO_ENTRE_TARJETAS = 12; // igual al "gap" del CSS
+const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let sobreZona = false;
+let arrastrandoResiduo = false;
+let posicionCarrusel = 0;
+
+zonaResiduos.addEventListener('mouseenter', function () { sobreZona = true; });
+zonaResiduos.addEventListener('mouseleave', function () { sobreZona = false; });
+zonaResiduos.addEventListener('touchstart', function () { sobreZona = true; }, { passive: true });
+zonaResiduos.addEventListener('touchend', function () { sobreZona = false; });
+zonaResiduos.addEventListener('dragstart', function () { arrastrandoResiduo = true; });
+zonaResiduos.addEventListener('dragend', function () { arrastrandoResiduo = false; });
+
+function moverCarrusel() {
+  const hayEspacioParaMover = zonaResiduos.scrollWidth > zonaResiduos.clientWidth + 5;
+  const pausado = sobreZona || arrastrandoResiduo || residuoSeleccionado || Date.now() < pausaHasta;
+
+  if (!sinMovimiento && !pausado && hayEspacioParaMover) {
+    // Si algo movió el carrusel (por ejemplo, se quitó una tarjeta), nos sincronizamos
+    if (Math.abs(posicionCarrusel - zonaResiduos.scrollLeft) > 2) {
+      posicionCarrusel = zonaResiduos.scrollLeft;
+    }
+
+    posicionCarrusel -= VELOCIDAD_CARRUSEL;
+
+    // Si llegamos al inicio, la última tarjeta pasa al principio
+    if (posicionCarrusel <= 0) {
+      const ultima = zonaResiduos.lastElementChild;
+      const ancho = ultima.offsetWidth + ESPACIO_ENTRE_TARJETAS;
+      zonaResiduos.insertBefore(ultima, zonaResiduos.firstElementChild);
+      posicionCarrusel += ancho;
+    }
+
+    zonaResiduos.scrollLeft = posicionCarrusel;
+  }
+
+  requestAnimationFrame(moverCarrusel);
+}
+
+requestAnimationFrame(moverCarrusel);
+
+// ===== Flechas del carrusel =====
+let pausaHasta = 0;
+
+// Envolvemos la zona de residuos para poner las flechas a los lados
+const cajaCarrusel = document.createElement('div');
+cajaCarrusel.className = 'carrusel-caja';
+zonaResiduos.parentNode.insertBefore(cajaCarrusel, zonaResiduos);
+cajaCarrusel.appendChild(zonaResiduos);
+
+function crearFlecha(texto, clase, direccion, etiqueta) {
+  const flecha = document.createElement('button');
+  flecha.className = 'flecha ' + clase;
+  flecha.textContent = texto;
+  flecha.setAttribute('aria-label', etiqueta);
+
+  // Mientras el mouse está sobre la flecha, el carrusel se queda quieto
+  flecha.addEventListener('mouseenter', function () { sobreZona = true; });
+  flecha.addEventListener('mouseleave', function () { sobreZona = false; });
+
+  flecha.addEventListener('click', function () {
+    pausaHasta = Date.now() + 3000; // pausa 3 segundos después del clic
+    zonaResiduos.scrollBy({ left: direccion * 330, behavior: 'smooth' });
+  });
+
+  cajaCarrusel.appendChild(flecha);
+}
+
+crearFlecha('◀', 'izq', -1, 'Ver residuos anteriores');
+crearFlecha('▶', 'der', 1, 'Ver más residuos');
 }
 
 botonReiniciar.addEventListener('click', reiniciarJuego);
@@ -421,6 +422,121 @@ const preguntas = [
     ],
     correcta: 0,
     explicacion: 'Reutilizar evita que objetos útiles se conviertan en basura.'
+  },
+    // ===== PREGUNTAS NUEVAS =====
+  {
+    pregunta: '¿En qué caneca se deposita una jeringa usada?',
+    opciones: ['Caneca blanca', 'Caneca roja', 'Caneca verde'],
+    correcta: 1,
+    explicacion: 'La jeringa es un residuo peligroso, por eso va en la caneca roja.'
+  },
+  {
+    pregunta: '¿Cuál de estos residuos va en la caneca verde?',
+    opciones: ['Papel periódico', 'Botella de vidrio', 'Cáscaras de huevo'],
+    correcta: 2,
+    explicacion: 'Las cáscaras de huevo son orgánicas y se descomponen, por eso van en la caneca verde.'
+  },
+  {
+    pregunta: '¿Cuál de estos residuos es voluminoso?',
+    opciones: ['Un colchón', 'Una lata', 'Una cáscara de banano'],
+    correcta: 0,
+    explicacion: 'Los residuos voluminosos, como colchones, muebles y escombros, son demasiado grandes para una caneca normal.'
+  },
+  {
+    pregunta: '¿Los plásticos se biodegradan como una cáscara de fruta?',
+    opciones: [
+      'Sí, en pocos días',
+      'No, solo se rompen en pedacitos muy pequeños',
+      'Solo si se mojan'
+    ],
+    correcta: 1,
+    explicacion: 'El plástico no se biodegrada: con el tiempo se fragmenta en piezas diminutas llamadas microplásticos.'
+  },
+  {
+    pregunta: '¿Cuál de las tres R es la primera y más importante?',
+    opciones: ['Reciclar', 'Reutilizar', 'Reducir'],
+    correcta: 2,
+    explicacion: 'Reducir evita que el residuo exista desde el principio, por eso va primero.'
+  },
+  {
+    pregunta: '¿Cuándo se puede reciclar una caja de pizza?',
+    opciones: [
+      'Cuando está limpia, sin grasa ni comida',
+      'Siempre, aunque tenga grasa',
+      'Nunca se puede reciclar'
+    ],
+    correcta: 0,
+    explicacion: 'La grasa y la comida contaminan el cartón. Solo la caja limpia va en la caneca blanca.'
+  },
+  {
+    pregunta: '¿Cuánta energía se ahorra al reciclar aluminio frente a fabricarlo desde cero?',
+    opciones: ['Casi nada', 'Un 5 %', 'Hasta el 95 %'],
+    correcta: 2,
+    explicacion: 'Reciclar aluminio ahorra hasta el 95 % de la energía. ¡Tus latas valen mucho!'
+  },
+  {
+    pregunta: '¿Qué parte del plástico que se produce en el mundo se recicla?',
+    opciones: ['Menos del 10 %', 'Más de la mitad', 'Casi todo'],
+    correcta: 0,
+    explicacion: 'Según la ONU, se recicla menos del 10 %. Por eso es tan importante reducir y reutilizar.'
+  },
+  {
+    pregunta: '¿Qué parte de la comida disponible para los consumidores se desperdicia en el mundo?',
+    opciones: ['Menos del 1 %', 'La mitad', 'Casi una quinta parte'],
+    correcta: 2,
+    explicacion: 'En 2022 se desperdició cerca del 19 % de esa comida. ¡Aprovecha tus sobras!'
+  },
+  {
+    pregunta: 'En Colombia, ¿qué parte de los residuos se recicla?',
+    opciones: ['Casi todos', 'Menos del 20 %', 'Más de la mitad'],
+    correcta: 1,
+    explicacion: 'Según las fuentes, se recicla entre el 12 % y el 17 %. Separar en casa ayuda a mejorar esa cifra.'
+  },
+  {
+    pregunta: '¿En qué caneca va una servilleta usada con grasa?',
+    opciones: ['Caneca blanca', 'Caneca verde', 'Caneca negra'],
+    correcta: 2,
+    explicacion: 'La grasa y la comida contaminan el papel, así que va en la caneca negra.'
+  },
+  {
+    pregunta: 'Las pilas usadas son residuos...',
+    opciones: [
+      'Orgánicos',
+      'Peligrosos: no van a la basura común',
+      'Aprovechables como el papel'
+    ],
+    correcta: 1,
+    explicacion: 'Contienen metales que contaminan el agua y el suelo. Deben llevarse a puntos de recolección especiales.'
+  },
+  {
+    pregunta: '¿Qué es el compostaje?',
+    opciones: [
+      'Convertir restos orgánicos en abono',
+      'Quemar los residuos',
+      'Derretir plástico'
+    ],
+    correcta: 0,
+    explicacion: 'El compostaje transforma cáscaras y restos de comida en abono para las plantas.'
+  },
+  {
+    pregunta: '¿Quiénes recogen gran parte del material que se recicla en Colombia?',
+    opciones: [
+      'Nadie, el material se recicla solo',
+      'Los recicladores de oficio',
+      'Solo las fábricas'
+    ],
+    correcta: 1,
+    explicacion: 'Los recicladores de oficio recogen gran parte del material que llega a la industria del reciclaje.'
+  },
+  {
+    pregunta: '¿Qué NO debes hacer con el aceite de cocina usado?',
+    opciones: [
+      'Echarlo por el lavaplatos',
+      'Guardarlo en una botella para llevarlo a un punto de recolección',
+      'Reducir la cantidad que usas'
+    ],
+    correcta: 0,
+    explicacion: 'El aceite tapa las tuberías y contamina el agua. Guárdalo en una botella cerrada.'
   }
 ];
 
@@ -438,7 +554,7 @@ const puntajeFinal       = document.getElementById('puntaje-final');
 const botonReiniciarQuiz = document.getElementById('reiniciar-quiz');
 
 // 3. Variables que cambian durante el quiz
-let listaPreguntas = mezclar(preguntas);
+let listaPreguntas = mezclar(preguntas).slice(0, 10);
 let indiceActual = 0;
 let puntajeQuiz = 0;
 let respondida = false;
@@ -541,7 +657,7 @@ function mostrarResultado() {
 
 // 8. Reiniciar el quiz
 function reiniciarQuiz() {
-  listaPreguntas = mezclar(preguntas);
+  listaPreguntas = mezclar(preguntas).slice(0, 10);
   indiceActual = 0;
   puntajeQuiz = 0;
   quizFinal.classList.add('oculto');
@@ -609,6 +725,82 @@ const afirmaciones = [
     texto: 'El icopor va en la caneca blanca.',
     respuesta: false,
     explicacion: 'El icopor es no aprovechable y va en la caneca negra.'
+  },
+    // ===== AFIRMACIONES NUEVAS =====
+  {
+    texto: 'Una jeringa usada va en la caneca roja.',
+    respuesta: true,
+    explicacion: 'Es un residuo peligroso, por eso va en la caneca roja.'
+  },
+  {
+    texto: 'Las pilas usadas se pueden botar a la caneca negra con la basura común.',
+    respuesta: false,
+    explicacion: 'Contienen metales que contaminan. Deben llevarse a puntos de recolección especiales.'
+  },
+  {
+    texto: 'El plástico se biodegrada en pocos días.',
+    respuesta: false,
+    explicacion: 'El plástico no se biodegrada: solo se fragmenta en pedacitos llamados microplásticos.'
+  },
+  {
+    texto: 'Reducir busca generar menos residuos desde el comienzo.',
+    respuesta: true,
+    explicacion: 'Es la primera de las tres R, porque el mejor residuo es el que nunca se produce.'
+  },
+  {
+    texto: 'Una caja de pizza llena de grasa se puede reciclar.',
+    respuesta: false,
+    explicacion: 'La grasa contamina el cartón. Solo la caja limpia va en la caneca blanca.'
+  },
+  {
+    texto: 'Reciclar aluminio ahorra hasta el 95 % de la energía necesaria para fabricarlo.',
+    respuesta: true,
+    explicacion: 'Por eso reciclar latas es tan valioso para el planeta.'
+  },
+  {
+    texto: 'En el mundo se recicla más de la mitad del plástico que se produce.',
+    respuesta: false,
+    explicacion: 'Según la ONU, se recicla menos del 10 %.'
+  },
+  {
+    texto: 'Casi una quinta parte de la comida disponible para los consumidores se desperdicia en el mundo.',
+    respuesta: true,
+    explicacion: 'En 2022 se desperdició cerca del 19 %. ¡Aprovecha tus sobras!'
+  },
+  {
+    texto: 'En Colombia se recicla más de la mitad de los residuos.',
+    respuesta: false,
+    explicacion: 'Se recicla entre el 12 % y el 17 %, según la fuente.'
+  },
+  {
+    texto: 'Un colchón es un residuo voluminoso.',
+    respuesta: true,
+    explicacion: 'Es demasiado grande para una caneca normal, igual que los muebles y los escombros.'
+  },
+  {
+    texto: 'Las cáscaras de huevo son residuos orgánicos.',
+    respuesta: true,
+    explicacion: 'Se descomponen y van en la caneca verde.'
+  },
+  {
+    texto: 'El aceite de cocina usado se puede echar por el lavaplatos.',
+    respuesta: false,
+    explicacion: 'Tapa las tuberías y contamina el agua. Guárdalo en una botella y llévalo a un punto de recolección.'
+  },
+  {
+    texto: 'Los recicladores de oficio ayudan a que más material regrese a la industria.',
+    respuesta: true,
+    explicacion: 'Recogen gran parte del material reciclable que llega a las fábricas en Colombia.'
+  },
+  {
+    texto: 'Las latas de aluminio solo se pueden reciclar una vez.',
+    respuesta: false,
+    explicacion: 'El aluminio se puede reciclar una y otra vez sin perder calidad.'
+  },
+  {
+    texto: 'Llevar una bolsa reutilizable ayuda a reducir residuos.',
+    respuesta: true,
+    explicacion: 'Cada bolsa que reutilizas es una bolsa menos que termina como basura.'
   }
 ];
 
@@ -638,7 +830,7 @@ const manecillaVF       = document.getElementById('manecilla-vf');
 
 // 3. Variables que cambian durante el juego
 const TIEMPO_VF = 300;               // 5 minutos expresados en segundos
-let listaAfirmaciones = mezclar(afirmaciones);
+let listaAfirmaciones = mezclar(afirmaciones).slice(0, 10);
 let indiceVF = 0;
 let aciertosVF = 0;
 let erroresVF = 0;
@@ -831,7 +1023,7 @@ function mostrarResultadoVF(tiempoAgotado) {
 // 11. Empezar el reto
 function comenzarVF() {
   // Dejamos todo en cero
-  listaAfirmaciones = mezclar(afirmaciones);
+  listaAfirmaciones = mezclar(afirmaciones).slice(0, 10);
   indiceVF = 0;
   aciertosVF = 0;
   erroresVF = 0;
@@ -879,5 +1071,3 @@ botonReiniciarVF.addEventListener('click', reiniciarVF);
 
 // 14. Dejar el reloj listo al abrir la página
 actualizarRelojVF();
-
-CUANTOS_POR_CANECA = 1;

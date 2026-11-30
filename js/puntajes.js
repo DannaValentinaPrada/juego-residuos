@@ -126,14 +126,21 @@ document.addEventListener('keydown', function (e) {
   }
 });
 
-// ----- Barra fija: jugador, tiempo y progreso -----
-document.querySelector('.menu').insertAdjacentHTML('afterend',
+// ----- Barra superior: jugador, tiempo y progreso (siempre visible arriba) -----
+document.body.insertAdjacentHTML('afterbegin',
   '<div class="barra-jugador">' +
-    '<span>👤 <strong id="nombre-jugador"></strong> ' +
-    '<button id="cambiar-jugador" class="enlace-boton">cambiar</button></span>' +
-    '<span>⏱️ <strong id="tiempo">0:00</strong></span>' +
-    '<span id="progreso">Actividades: 0 de ' + TOTAL_ACTIVIDADES + '</span>' +
-    '<button id="ver-top" class="enlace-boton">🏆 Top 10</button>' +
+    '<div class="bj-chip bj-jugador">' +
+      '<span class="bj-avatar">🌱</span>' +
+      '<strong id="nombre-jugador"></strong>' +
+      '<button id="cambiar-jugador" class="bj-cambiar" title="Cambiar de jugador" aria-label="Cambiar de jugador">✏️</button>' +
+    '</div>' +
+    '<div class="bj-chip bj-tiempo">⏱️ <strong id="tiempo">0:00</strong></div>' +
+    '<div class="bj-pasos" id="progreso" aria-label="Actividades completadas">' +
+      '<span class="bj-paso" data-paso="canecas" title="Canecas">🗑️</span>' +
+      '<span class="bj-paso" data-paso="quiz" title="Quiz">❓</span>' +
+      '<span class="bj-paso" data-paso="vf" title="Verdadero o falso">✅</span>' +
+    '</div>' +
+    '<button id="ver-top" class="bj-top">🏆 <span>Top 10</span></button>' +
   '</div>'
 );
 
@@ -147,8 +154,14 @@ function mostrarTiempo() {
 }
 
 function actualizarProgreso() {
-  textoProgreso.textContent =
-    'Actividades: ' + Object.keys(resultados).length + ' de ' + TOTAL_ACTIVIDADES;
+  const hechas = Object.keys(resultados).length;
+
+  // Cada actividad terminada se ilumina en la barra
+  document.querySelectorAll('.bj-paso').forEach(function (paso) {
+    paso.classList.toggle('hecho', !!resultados[paso.dataset.paso]);
+  });
+
+  textoProgreso.title = 'Actividades: ' + hechas + ' de ' + TOTAL_ACTIVIDADES;
 }
 
 function iniciarPartida() {

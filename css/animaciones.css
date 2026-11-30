@@ -1240,3 +1240,573 @@ main {
   40%  { transform: scale(1.25); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
+
+/* ========== TIPS: TEXTO ESCRITO SOBRE EL FONDO ========== */
+.tips {
+  position: relative;
+  max-width: 860px;
+  margin: 26px auto 0;
+  padding: 0 56px;
+}
+
+/* Sin tarjeta: el texto va directo sobre el degradado */
+.tips-ventana {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+/* Todos los tips se apilan en el mismo lugar: la caja toma la altura del más largo */
+.tips-pista {
+  display: grid;
+}
+
+.tip {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  padding: 4px 0;
+  text-align: center;
+  color: #ffffff;
+  font-family: 'Fredoka', 'Nunito', Arial, sans-serif;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.tip.actual {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s ease, visibility 0s;
+}
+
+/* --- Las cuatro líneas (con .tips delante para ganarle a ".encabezado p") --- */
+.tips .tip-pregunta {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffe27a;
+}
+
+.tips .tip-dato {
+  margin: 0;
+  font-size: clamp(1.8rem, 4.6vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.tips .tip-texto {
+  max-width: 740px;
+  margin: 8px auto 10px;
+  font-size: clamp(1.15rem, 2.8vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.5;
+  color: #ffffff;
+}
+
+.tips .tip-fuente {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Los emojis aparecen con un rebotecito cuando llega el tip */
+.tip-emoji,
+.tip-bombilla {
+  display: inline-block;
+}
+
+.tip.actual .tip-emoji {
+  animation: tipEmoji 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s both;
+}
+
+.tip.actual .tip-bombilla {
+  animation: tipEmoji 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes tipEmoji {
+  from { transform: scale(0.2) rotate(-30deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* --- Máquina de escribir --- */
+.escr .pend {
+  visibility: hidden;   /* ocupa su lugar pero no se ve */
+}
+
+.escr .cursor {
+  display: none;
+  position: relative;
+  width: 0;
+  height: 1em;
+}
+
+.escr.escribiendo > .cursor {
+  display: inline-block;
+}
+
+.escr .cursor::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.12em;
+  width: 3px;
+  height: 1em;
+  border-radius: 2px;
+  background: #ffe27a;
+  animation: tipCursor 0.8s steps(1) infinite;
+}
+
+@keyframes tipCursor {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+/* --- Flechas discretas --- */
+.tips-flecha {
+  position: absolute;
+  top: calc(50% - 14px);
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: transform 0.2s, background 0.2s, color 0.2s;
+}
+
+.tips-izq { left: 2px; }
+.tips-der { right: 2px; }
+
+.tips-flecha:hover {
+  background: #ffe27a;
+  border-color: #ffe27a;
+  color: var(--verde-oscuro);
+  transform: translateY(-50%) scale(1.1);
+}
+
+/* --- Puntitos --- */
+.tips-puntos {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tips-punto {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.tips-punto:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.tips-punto.actual {
+  width: 30px;
+  background: #ffe27a;
+}
+
+/* --- Celular: sin flechas (se desliza con el dedo) --- */
+@media (max-width: 600px) {
+  .tips {
+    margin-top: 20px;
+    padding: 0 6px;
+  }
+
+  .tips-flecha {
+    display: none;
+  }
+
+  .tips .tip-pregunta {
+    font-size: 1.2rem;
+  }
+}
+
+/* ========== ENCABEZADO: SOLO LOS TIPS ========== */
+.encabezado {
+  padding: 36px 20px 76px;   /* el espacio de abajo deja lugar al pendón */
+}
+
+/* ========== PENDÓN DE ECO JUEGO ========== */
+.pendon {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  margin: -44px auto 6px;    /* sube y se monta sobre el borde del encabezado */
+  padding: 0 46px;
+  text-align: center;
+}
+
+/* La cinta, con sus dos colas de listón detrás */
+.pendon-caja {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  filter: drop-shadow(0 8px 10px rgba(30, 60, 40, 0.35));
+}
+
+.pendon-caja::before,
+.pendon-caja::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: -16px;
+  width: 70px;
+  background: #244a33;
+  z-index: -1;
+}
+
+.pendon-caja::before {
+  left: -38px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 24px 50%);
+}
+
+.pendon-caja::after {
+  right: -38px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 50%, 100% 100%, 0 100%);
+}
+
+.pendon-cinta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 10px 44px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2f5d40, #3f8f5a);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.12);
+  color: #ffffff;
+  font-family: 'Fredoka', 'Nunito', Arial, sans-serif;
+  font-size: clamp(2.2rem, 7vw, 3.8rem);
+  font-weight: 600;
+  letter-spacing: 3px;
+  line-height: 1.1;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* El símbolo de reciclaje gira despacito */
+.pendon-icono {
+  display: inline-block;
+  animation: girarLento 9s linear infinite;
+}
+
+@keyframes girarLento {
+  to { transform: rotate(360deg); }
+}
+
+/* --- Texto de presentación --- */
+.pendon-lema {
+  max-width: 640px;
+  margin: 24px auto 6px;
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #2f5d40;
+}
+
+.pendon-explica {
+  max-width: 600px;
+  margin: 0 auto 16px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #3a463e;
+}
+
+/* --- Etiquetas de colores --- */
+.pendon-datos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pendon-datos .dato {
+  padding: 7px 18px;
+  border: 2px solid;
+  border-radius: 50px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  animation: balanceo 3.5s ease-in-out infinite;
+}
+
+.dato.d1 { background: #dcf5d0; border-color: #4fa36b; color: #2d6b45; }
+.dato.d2 { background: #fff0d6; border-color: #e08a1e; color: #94560a; animation-delay: 0.4s; }
+.dato.d3 { background: #ffe6e3; border-color: #d9433b; color: #a62c25; animation-delay: 0.8s; }
+
+/* --- Celular --- */
+@media (max-width: 600px) {
+  .encabezado {
+    padding: 26px 10px 66px;
+  }
+
+  .pendon {
+    margin-top: -40px;
+    padding: 0 30px;
+  }
+
+  .pendon-caja::before,
+  .pendon-caja::after {
+    width: 46px;
+  }
+
+  .pendon-caja::before { left: -26px; }
+  .pendon-caja::after  { right: -26px; }
+
+  .pendon-cinta {
+    gap: 8px;
+    padding: 8px 22px 10px;
+    letter-spacing: 1px;
+  }
+
+  .pendon-lema {
+    margin-top: 20px;
+    font-size: 1.25rem;
+  }
+
+  .pendon-explica {
+    font-size: 1rem;
+  }
+}
+
+/* ========== BARRA SUPERIOR DEL JUGADOR ========== */
+.barra-jugador {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 450;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 7px 10px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 2px solid #ffffff;
+  border-radius: 60px;
+  box-shadow: 0 8px 22px rgba(30, 60, 40, 0.28);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #111;
+}
+
+/* El encabezado deja espacio arriba para la barra */
+.encabezado {
+  padding-top: 92px;
+}
+
+/* --- Chips --- */
+.bj-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 50px;
+  white-space: nowrap;
+}
+
+.bj-jugador {
+  background: #dcf5d0;
+  color: #1f5a35;
+}
+
+.bj-avatar {
+  font-size: 1.2rem;
+}
+
+.bj-jugador strong {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bj-cambiar {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.bj-cambiar:hover {
+  transform: rotate(-15deg) scale(1.15);
+}
+
+.bj-tiempo {
+  background: #fff0d6;
+  color: #94560a;
+  font-size: 1.25rem;
+}
+
+.bj-tiempo strong {
+  min-width: 3.2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Las 3 actividades: se iluminan al terminarlas --- */
+.bj-pasos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 50px;
+  background: #eef2ee;
+}
+
+.bj-paso {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px dashed #b9c4bc;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 1.05rem;
+  filter: grayscale(1);
+  opacity: 0.55;
+  transition: all 0.3s ease;
+}
+
+.bj-paso.hecho {
+  border: 2px solid #3f9a4d;
+  background: #d8f2dd;
+  filter: none;
+  opacity: 1;
+  animation: bjPop 0.5s ease;
+}
+
+.bj-paso.hecho::after {
+  content: '✔';
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2e9b47;
+  color: #ffffff;
+  font-size: 0.6rem;
+}
+
+@keyframes bjPop {
+  0%   { transform: scale(0.6); }
+  60%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* --- Botón del Top 10 --- */
+.bj-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #ffd84d, #ff9f43);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  color: #4a2c00;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.bj-top:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+/* --- Celular: todo más compacto --- */
+@media (max-width: 600px) {
+  .barra-jugador {
+    top: 8px;
+    gap: 5px;
+    padding: 5px 6px;
+  }
+
+  .encabezado {
+    padding-top: 76px;
+  }
+
+  .bj-chip {
+    gap: 5px;
+    padding: 4px 10px;
+  }
+
+  .bj-avatar {
+    display: none;
+  }
+
+  .bj-jugador strong {
+    max-width: 62px;
+    font-size: 0.9rem;
+  }
+
+  .bj-cambiar {
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
+
+  .bj-tiempo {
+    font-size: 1.05rem;
+  }
+
+  .bj-pasos {
+    gap: 3px;
+    padding: 3px 5px;
+  }
+
+  .bj-paso {
+    width: 26px;
+    height: 26px;
+    border-width: 1.5px;
+    font-size: 0.85rem;
+  }
+
+  .bj-paso.hecho::after {
+    right: -4px;
+    bottom: -4px;
+    width: 12px;
+    height: 12px;
+    font-size: 0.5rem;
+  }
+
+  .bj-top {
+    padding: 6px 10px;
+  }
+
+  .bj-top span {
+    display: none;
+  }
+}
