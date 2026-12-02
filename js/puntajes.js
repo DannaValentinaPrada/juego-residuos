@@ -122,7 +122,7 @@ async function leerTop() {
 function notaOrigen(enLinea) {
   return enLinea
     ? '<p class="nota-origen">🌐 Tabla compartida con todos los equipos</p>'
-    : '<p class="nota-origen">💾 Sin conexión: esta tabla solo está en este equipo</p>';
+    : '<p class="nota-origen">⚠️ No se pudo conectar con la tabla compartida. Revisa tu internet y toca Reintentar.</p>';
 }
 
 // ----- Ventana emergente (modal) -----

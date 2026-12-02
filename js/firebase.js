@@ -47,7 +47,7 @@ window.baseDatos = {
     return respuesta.docs.map(function (d) {
       const x = d.data();
       return {
-        id: d.id, nombre: x.nombre, avatar: x.avatar || '', aciertos: x.aciertos, errores: x.errores
+        id: d.id, nombre: x.nombre, avatar: x.avatar || '', aciertos: x.aciertos, errores: x.errores,
         de: x.de, segundos: x.segundos, puntos: x.puntos
       };
     });
