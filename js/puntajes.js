@@ -19,6 +19,30 @@ let inicioJuego = 0;
 let relojJuego = null;
 let partidaActiva = false;
 let resultados = {};
+// ----- Avatares (solo emojis simples, de un solo símbolo) -----
+const AVATARES = [
+  '🐼', '🦊', '🐸', '🐢', '🦋',
+  '🐝', '🐬', '🦉', '🐙', '🦄',
+  '🐧', '🐨', '🐯', '🦁', '🐰',
+  '🌻', '🌳', '🍀', '🐞', '🌍'
+];
+const CLAVE_AVATAR = 'ecojuego-avatar';
+
+// Si el avatar no está en la lista (o no existe), usamos una plantita
+function avatarSeguro(a) {
+  return AVATARES.indexOf(a) >= 0 ? a : '🌱';
+}
+
+let avatarJugador = '🌱';
+try {
+  avatarJugador = avatarSeguro(localStorage.getItem(CLAVE_AVATAR));
+} catch (e) {}
+
+// Pone el avatar en la barra de arriba
+function mostrarAvatar() {
+  const caja = document.querySelector('.bj-avatar');
+  if (caja) caja.textContent = avatarJugador;
+}
 
 // ----- Utilidades -----
 function formatoTiempo(segundos) {
@@ -185,18 +209,43 @@ function nuevaPartida() {
   document.querySelector('.boton-menu[data-seccion="canecas"]').click();
 }
 
-// ----- Pedir el nombre -----
+// ----- Pedir el nombre y el avatar -----
 function pedirNombre(alTerminar) {
+  let elegido = avatarJugador;
+
+  const opciones = AVATARES.map(function (a) {
+    return '<button type="button" class="avatar-op' + (a === elegido ? ' elegido' : '') +
+           '" data-avatar="' + a + '" aria-label="Elegir avatar ' + a + '">' + a + '</button>';
+  }).join('');
+
   abrirModal(
     '<h3>👋 ¡Hola, ecologista!</h3>' +
-    '<p>Escribe tu nombre. Vas a completar 3 actividades y tu tiempo cuenta.</p>' +
+    '<p>Escribe tu nombre y elige tu avatar. Vas a completar 3 actividades y tu tiempo cuenta.</p>' +
+    '<div class="avatar-vista"><span id="avatar-grande" class="avatar-grande">' + elegido + '</span></div>' +
     '<input id="campo-nombre" class="campo-nombre" maxlength="14" placeholder="Tu nombre" autocomplete="off">' +
+    '<p class="avatar-titulo">Elige tu avatar:</p>' +
+    '<div class="avatar-grilla" id="avatar-grilla">' + opciones + '</div>' +
     '<button id="boton-empezar" class="boton-juego">▶️ ¡Empezar a jugar!</button>'
   );
 
   const campo = document.getElementById('campo-nombre');
+  const grande = document.getElementById('avatar-grande');
   campo.value = nombreJugador;
   campo.focus();
+
+  // Al tocar un avatar: se marca y se agranda en la vista previa
+  document.getElementById('avatar-grilla').addEventListener('click', function (e) {
+    const boton = e.target.closest('.avatar-op');
+    if (!boton) return;
+
+    elegido = boton.dataset.avatar;
+    document.querySelectorAll('.avatar-op').forEach(function (b) {
+      b.classList.toggle('elegido', b === boton);
+    });
+    grande.textContent = elegido;
+    reanimar(grande, 'salta');
+    sonido('clic');
+  });
 
   function confirmar() {
     const nombre = campo.value.trim();
@@ -206,8 +255,13 @@ function pedirNombre(alTerminar) {
       return;
     }
     nombreJugador = nombre;
+    avatarJugador = avatarSeguro(elegido);
     textoJugador.textContent = nombre;
-    try { localStorage.setItem(CLAVE_JUGADOR, nombre); } catch (e) {}
+    mostrarAvatar();
+    try {
+      localStorage.setItem(CLAVE_JUGADOR, nombre);
+      localStorage.setItem(CLAVE_AVATAR, avatarJugador);
+    } catch (e) {}
     mostrarInstrucciones(alTerminar);
   }
 
@@ -221,7 +275,7 @@ function pedirNombre(alTerminar) {
 function mostrarInstrucciones(alTerminar) {
   abrirModal(
     '<h3>📋 ¿Cómo se juega?</h3>' +
-    '<p>¡Hola, <strong>' + limpiar(nombreJugador) + '</strong>! Para terminar el reto debes completar ' +
+        '<p>¡Hola, ' + avatarJugador + ' <strong>' + limpiar(nombreJugador) + '</strong>! Para terminar el reto debes completar ' +
     TOTAL_ACTIVIDADES + ' actividades:</p>' +
     '<ul class="lista-instrucciones">' +
       '<li>🗑️ <strong>Canecas:</strong> arrastra cada residuo a su caneca. En el celular, toca el residuo y luego la caneca.</li>' +
@@ -289,7 +343,7 @@ function tablaHTML(lista, idResaltado) {
   const filas = lista.map(function (p, i) {
     return '<tr class="' + (p.id === idResaltado ? 'mio' : '') + '">' +
       '<td>' + (medallas[i] || (i + 1)) + '</td>' +
-      '<td>' + limpiar(p.nombre) + '</td>' +
+            '<td><span class="avatar-tabla">' + avatarSeguro(p.avatar) + '</span>' + limpiar(p.nombre) + '</td>' +
       '<td>' + p.aciertos + (p.de ? '/' + p.de : '') + '</td>' +
       '<td>' + formatoTiempo(p.segundos) + '</td>' +
       '<td><strong>' + p.puntos + '</strong></td>' +
@@ -366,6 +420,7 @@ function terminarPartida() {
 
   const entrada = {
     nombre: nombreJugador || 'Anónimo',
+    avatar: avatarJugador,
     aciertos: aciertos,
     errores: errores,
     de: de,
@@ -451,6 +506,7 @@ document.getElementById('cambiar-jugador').addEventListener('click', function ()
 
 // ----- Al abrir la página: pedimos el nombre y arrancamos -----
 textoJugador.textContent = nombreJugador;
+mostrarAvatar();
 pedirNombre(iniciarPartida);
 
 // ===== Etiquetas del pendón: cada una lleva a su lugar =====

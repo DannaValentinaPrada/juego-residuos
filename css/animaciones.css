@@ -2258,3 +2258,92 @@ main {
     display: none !important;
   }
 }
+
+/* ========== AVATARES ========== */
+.avatar-vista {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 12px;
+}
+
+.avatar-grande {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  border: 4px solid #4fa36b;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #dcf5d0, #fff0d6);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  font-size: 3.2rem;
+}
+
+.avatar-grande.salta {
+  animation: pop 0.45s ease;
+}
+
+.modal-caja .avatar-titulo {
+  margin: 14px 0 8px;
+  color: #2d6b45;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.avatar-grilla {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.avatar-op {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  background: #f3f6f2;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.avatar-op:hover {
+  transform: scale(1.12) rotate(-4deg);
+  background: #fff0d6;
+}
+
+.avatar-op.elegido {
+  border-color: #4fa36b;
+  background: #d8f2dd;
+  box-shadow: 0 0 0 3px rgba(79, 163, 107, 0.3);
+  transform: scale(1.08);
+}
+
+.avatar-op:focus-visible {
+  outline: 3px solid #2f5d40;
+  outline-offset: 2px;
+}
+
+.avatar-tabla {
+  margin-right: 6px;
+}
+
+@media (max-width: 600px) {
+  .avatar-grande {
+    width: 76px;
+    height: 76px;
+    font-size: 2.6rem;
+  }
+
+  .avatar-op {
+    border-radius: 12px;
+    font-size: 1.6rem;
+  }
+
+  /* En la barra de arriba, el avatar ahora sí se ve también en el celular */
+  .bj-avatar {
+    display: inline !important;
+  }
+}
