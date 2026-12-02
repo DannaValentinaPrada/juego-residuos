@@ -250,7 +250,7 @@ function puntoFlotante(origen, texto, malo) {
 }
 
 // ================== AVANCE AUTOMÁTICO DESPUÉS DE RESPONDER ==================
-const SEGUNDOS_AVANCE = 5;
+const SEGUNDOS_AVANCE = 3;
 
 // Crea la barrita que se vacía y la pone justo después del elemento que le indiques
 function crearBarraAvance(referencia) {

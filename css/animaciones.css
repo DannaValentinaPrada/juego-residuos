@@ -2181,3 +2181,80 @@ main {
   font-size: 0.95rem;
   font-weight: 800;
 }
+
+/* ========== CELULAR: CANECAS COMPACTAS (NO SE ESTIRAN) ========== */
+@media (max-width: 600px) {
+
+  /* Menos margen alrededor de la actividad: las canecas quedan más anchas */
+  main {
+    padding: 0 8px 20px;
+  }
+
+  #canecas {
+    padding: 16px 10px 18px;
+  }
+
+  #canecas .instruccion {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  #canecas .mensaje {
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+
+  /* Tarjetas de residuos más pequeñas */
+  #zona-residuos .residuo {
+    flex: 0 0 92px;
+    width: 92px;
+    padding: 8px 4px;
+    font-size: 0.78rem;
+  }
+
+  #zona-residuos .residuo .foto {
+    width: 58px;
+    height: 58px;
+  }
+
+  #zona-residuos .residuo .emoji {
+    font-size: 2.2rem;
+  }
+
+  /* Las canecas conservan su tamaño: ya no se estiran hacia abajo */
+  #canecas .canecas {
+    align-items: flex-start !important;
+    gap: 6px !important;
+    margin-bottom: 14px !important;
+  }
+
+  #canecas .canecas .caneca {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 38px 4px 10px !important;
+  }
+
+  /* Los residuos acomodados se apilan en una sola fila de alto fijo */
+  #canecas .canecas .caneca .contenido {
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    height: 30px !important;
+    margin-top: 6px !important;
+    overflow: hidden !important;
+  }
+
+  #canecas .canecas .caneca .contenido .residuo {
+    flex: 0 0 auto !important;
+    width: 26px !important;
+    height: 26px !important;
+    margin: 0 -4px !important;      /* se montan un poquito unos sobre otros */
+    border-width: 2px !important;
+  }
+
+  /* Solo se ven los últimos 4; el contador muestra el total */
+  #canecas .canecas .caneca .contenido .residuo:not(:nth-last-child(-n+4)) {
+    display: none !important;
+  }
+}

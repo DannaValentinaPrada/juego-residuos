@@ -135,6 +135,9 @@ function seleccionar(tarjeta) {
   residuoSeleccionado = tarjeta;
   tarjeta.classList.add('seleccionado');
   mensaje.textContent = 'Ahora toca la caneca donde va: ' + tarjeta.dataset.nombre;
+  if (window.matchMedia('(max-width: 600px)').matches) {
+    document.querySelector('.canecas').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 // 7. Pequeña animación en la caneca (acierto o error)
